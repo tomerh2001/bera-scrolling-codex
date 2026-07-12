@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bera Scrolling Codex</title>
+<meta name="description" content="GMS Interactive (Bera) scrolling guide — every scroll per item category and progression stage, with verified odds, expected-cost math, and interactive charts.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📜</text></svg>">
+</head>
+<body>
+<style>
+  :root{
+    --page:#0e1116; --card:#161b23; --card2:#1c222c; --ink:#ede8da; --sec:#b3ac9b; --mut:#837c6c;
+    --line:#262d3a; --line2:#303848; --gold:#e6b74f; --gold-ink:#0e1116; --gold-dim:rgba(230,183,79,.14);
+    --s1:#3987e5; --s2:#c98500; --grid:#232a37; --axis:#394152;
+    --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --crit:#d03b3b; --consensus:#3987e5;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+    --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+    --sans:system-ui,-apple-system,'Segoe UI',sans-serif;
+    --mono:ui-monospace,'SF Mono','Cascadia Mono',Menlo,Consolas,monospace;
+  }
+  @media (prefers-color-scheme: light){
+    :root{
+      --page:#f2ecdd; --card:#fbf8f0; --card2:#f3edde; --ink:#241f13; --sec:#655d4a; --mut:#8d8471;
+      --line:#e0d7c0; --line2:#d2c7ab; --gold:#8a6210; --gold-ink:#fbf8f0; --gold-dim:rgba(138,98,16,.10);
+      --s1:#2a78d6; --s2:#a06b00; --grid:#e7dfcb; --axis:#c9bfa4;
+      --good:#0a7d0a; --warn:#8a6210; --serious:#b35226; --crit:#c02f2f; --consensus:#2a78d6;
+      --shadow:0 8px 24px rgba(90,70,20,.12);
+    }
+  }
+  :root[data-theme="dark"]{
+    --page:#0e1116; --card:#161b23; --card2:#1c222c; --ink:#ede8da; --sec:#b3ac9b; --mut:#837c6c;
+    --line:#262d3a; --line2:#303848; --gold:#e6b74f; --gold-ink:#0e1116; --gold-dim:rgba(230,183,79,.14);
+    --s1:#3987e5; --s2:#c98500; --grid:#232a37; --axis:#394152;
+    --good:#0ca30c; --warn:#fab219; --serious:#ec835a; --crit:#d03b3b; --consensus:#3987e5;
+    --shadow:0 10px 30px rgba(0,0,0,.35);
+  }
+  :root[data-theme="light"]{
+    --page:#f2ecdd; --card:#fbf8f0; --card2:#f3edde; --ink:#241f13; --sec:#655d4a; --mut:#8d8471;
+    --line:#e0d7c0; --line2:#d2c7ab; --gold:#8a6210; --gold-ink:#fbf8f0; --gold-dim:rgba(138,98,16,.10);
+    --s1:#2a78d6; --s2:#a06b00; --grid:#e7dfcb; --axis:#c9bfa4;
+    --good:#0a7d0a; --warn:#8a6210; --serious:#b35226; --crit:#c02f2f; --consensus:#2a78d6;
+    --shadow:0 8px 24px rgba(90,70,20,.12);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--page);color:var(--ink);font-family:var(--sans);font-size:15.5px;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:clip}
+  img.px{image-rendering:pixelated}
+  a{color:var(--gold);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--gold) 40%, transparent)}
+  a:hover{border-bottom-color:var(--gold)}
+  .wrap{max-width:1060px;margin:0 auto;padding:0 20px 90px}
+  button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:4px}
+
+  /* ── hero ─────────────────────────────── */
+  .hero{padding:54px 0 26px;border-bottom:1px solid var(--line)}
+  .eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);font-weight:600}
+  h1{font-family:var(--serif);font-weight:600;font-size:clamp(34px,5.4vw,52px);line-height:1.06;margin:.28em 0 .3em;text-wrap:balance;letter-spacing:-0.01em}
+  .dek{color:var(--sec);max-width:62ch;margin:0 0 22px}
+  .shelf{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;padding:16px 14px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}
+  .shelf .slot{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;width:72px}
+  .shelf img{width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3))}
+  .shelf .retired img{filter:grayscale(1) opacity(.45)}
+  .shelf small{font-size:10px;line-height:1.15;text-align:center;color:var(--mut)}
+  .hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .chip{font-size:12px;padding:4px 10px;border:1px solid var(--line2);border-radius:999px;color:var(--sec);background:var(--card)}
+  .chip b{color:var(--ink);font-weight:600}
+
+  /* ── controls ─────────────────────────── */
+  .controls{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--page) 92%, transparent);backdrop-filter:blur(8px);padding:12px 0 10px;border-bottom:1px solid var(--line);margin-bottom:22px}
+  .ctl-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .ctl-label{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);min-width:74px}
+  .seg{display:flex;border:1px solid var(--line2);border-radius:10px;overflow:hidden;background:var(--card)}
+  .seg button{padding:8px 16px;font-size:13.5px;font-weight:600;color:var(--sec);border-right:1px solid var(--line)}
+  .seg button:last-child{border-right:none}
+  .seg button[aria-selected="true"]{background:var(--gold);color:var(--gold-ink)}
+  .seg button .sub{display:block;font-size:10.5px;font-weight:400;opacity:.75;letter-spacing:.02em}
+  @media(max-width:560px){
+    .seg{width:100%;display:flex}
+    .seg button{flex:1;padding:8px 6px;font-size:12.5px}
+    .seg button .sub{display:none}
+    .ctl-label{min-width:0;width:100%}
+  }
+  .cats{display:flex;gap:8px;overflow-x:auto;padding:8px 2px 4px;scrollbar-width:thin}
+  .cat{flex:0 0 auto;display:flex;gap:8px;align-items:center;padding:7px 13px 7px 8px;border:1px solid var(--line2);border-radius:10px;background:var(--card);font-size:13px;font-weight:600;color:var(--sec);transition:border-color .15s}
+  .cat img{width:26px;height:26px}
+  .cat[aria-selected="true"]{border-color:var(--gold);color:var(--ink);background:var(--gold-dim)}
+
+  /* ── panel ────────────────────────────── */
+  .panel-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 4px}
+  .panel-head h2{font-family:var(--serif);font-size:27px;font-weight:600;margin:0;letter-spacing:-.005em}
+  .stagepill{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold)}
+  .panel-sub{color:var(--sec);margin:0 0 18px;max-width:72ch}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:840px){.grid2{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;box-shadow:var(--shadow)}
+  .card h3{margin:0 0 12px;font-size:12px;letter-spacing:.15em;text-transform:uppercase;color:var(--mut);font-weight:700}
+  .scroll-row{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line);align-items:flex-start}
+  .scroll-row:first-of-type{border-top:none;padding-top:2px}
+  .scroll-row img{width:38px;height:38px;flex:0 0 38px;margin-top:2px}
+  .scroll-row .nm{font-weight:650;font-size:14.5px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .scroll-row .st{color:var(--sec);font-size:13.5px;margin-top:1px}
+  .scroll-row .odds{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:12.5px;color:var(--gold);margin-top:2px}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:1.5px 7px;border-radius:999px;border:1px solid}
+  .badge.v{color:var(--good);border-color:var(--good)}
+  .badge.c{color:var(--consensus);border-color:var(--consensus)}
+  .badge.u{color:var(--warn);border-color:var(--warn)}
+  .badge.r{color:var(--crit);border-color:var(--crit)}
+  ol.steps{margin:0;padding-left:0;list-style:none;counter-reset:st}
+  ol.steps li{counter-increment:st;position:relative;padding:9px 0 9px 40px;border-top:1px solid var(--line);font-size:14.5px}
+  ol.steps li:first-child{border-top:none}
+  ol.steps li::before{content:counter(st);position:absolute;left:0;top:9px;width:26px;height:26px;border:1px solid var(--gold);color:var(--gold);border-radius:8px;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12.5px;font-weight:700}
+  .mathbox{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:10px;color:var(--sec);overflow-x:auto}
+  .mathbox b{color:var(--ink)}
+  .fdmeter{display:flex;align-items:center;gap:10px;margin:4px 0 8px}
+  .fdmeter .dots{display:flex;gap:4px}
+  .fdmeter .dots i{width:14px;height:14px;border-radius:4px;border:1px solid var(--line2);background:var(--card2)}
+  .fdmeter .dots i.on{background:var(--gold);border-color:var(--gold)}
+  .fdmeter b{font-size:13px}
+  .mistakes li{margin:6px 0;font-size:14px;color:var(--sec)}
+  .mistakes li::marker{color:var(--crit)}
+  .note{font-size:12.5px;color:var(--mut);margin-top:10px}
+
+  /* ── sections ─────────────────────────── */
+  section.block{margin-top:56px}
+  section.block>h2{font-family:var(--serif);font-size:30px;font-weight:600;margin:0 0 6px;letter-spacing:-.005em}
+  section.block>.dek{margin-bottom:20px}
+  .labgrid{display:grid;grid-template-columns:1fr;gap:18px}
+  .chart-card h3{font-size:16px;letter-spacing:0;text-transform:none;color:var(--ink);font-weight:650;margin:0 0 2px}
+  .chart-card .sub{color:var(--sec);font-size:13.5px;margin:0 0 14px;max-width:74ch}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;margin:2px 0 8px;font-size:12.5px;color:var(--sec)}
+  .legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+  svg text{font-family:var(--sans)}
+  svg .num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .chart-wrap{position:relative}
+  .tip{position:absolute;pointer-events:none;background:var(--card2);border:1px solid var(--line2);border-radius:8px;padding:7px 10px;font-size:12.5px;box-shadow:var(--shadow);opacity:0;transition:opacity .12s;max-width:230px;z-index:5}
+  .tip b{font-family:var(--mono);font-variant-numeric:tabular-nums}
+  .ctl-inline{display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin:6px 0 12px;font-size:13px;color:var(--sec)}
+  .ctl-inline label{display:flex;gap:7px;align-items:center}
+  .ctl-inline input[type=number]{width:64px;font:inherit;font-family:var(--mono);background:var(--card2);border:1px solid var(--line2);color:var(--ink);border-radius:7px;padding:5px 8px}
+  .ctl-inline input[type=range]{accent-color:var(--gold);width:170px}
+  .ctl-inline select{font:inherit;background:var(--card2);border:1px solid var(--line2);color:var(--ink);border-radius:7px;padding:5px 8px}
+  .switch{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden}
+  .switch button{padding:5px 12px;font-size:12.5px;font-weight:600;color:var(--sec)}
+  .switch button[aria-pressed="true"]{background:var(--gold);color:var(--gold-ink)}
+  table.data{border-collapse:collapse;width:100%;font-size:13.5px}
+  table.data th{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:left;padding:7px 10px;border-bottom:1px solid var(--line2)}
+  table.data td{padding:7px 10px;border-bottom:1px solid var(--line);font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px}
+  table.data td:first-child{font-family:var(--sans);font-size:13.5px}
+  table.data tr:last-child td{border-bottom:none}
+  .tblwrap{overflow-x:auto}
+  details.tbl{margin-top:10px}
+  details.tbl summary{cursor:pointer;font-size:12.5px;color:var(--mut)}
+  .readout{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+  .stat{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:130px}
+  .stat .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+  .stat .v{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:21px;font-weight:700;color:var(--gold);margin-top:2px}
+  .stat .v small{font-size:12px;color:var(--sec);font-weight:400}
+
+  /* FD matrix */
+  .fdscroll{overflow-x:auto}
+  .fdmatrix{display:grid;grid-template-columns:minmax(150px,1.2fr) repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card);min-width:660px}
+  .fdmatrix>div{padding:11px 13px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);font-size:13.5px}
+  .fdmatrix>div:nth-child(4n){border-right:none}
+  .fdmatrix .hd{background:var(--card2);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);font-weight:700}
+  .fdmatrix .rowh{display:flex;align-items:center;gap:8px;font-weight:600}
+  .fdmatrix .rowh img{width:22px;height:22px}
+  .fdcell .dots{display:flex;gap:3px;margin-bottom:3px}
+  .fdcell .dots i{width:11px;height:11px;border-radius:3px;border:1px solid var(--line2);background:transparent}
+  .fdcell .dots i.on{background:var(--gold);border-color:var(--gold)}
+  .fdcell small{color:var(--mut);font-size:11.5px;line-height:1.3;display:block}
+
+  /* myths */
+  .myth{display:flex;gap:12px;padding:13px 0;border-top:1px solid var(--line);align-items:flex-start}
+  .myth:first-of-type{border-top:none}
+  .myth .mk{flex:0 0 auto;margin-top:2px}
+  .myth p{margin:2px 0 0;color:var(--sec);font-size:14px}
+  .myth .claim{color:var(--ink);font-weight:600;font-size:14.5px}
+
+  .srcs li{margin:7px 0;font-size:14px;color:var(--sec)}
+  .callout{border:1px solid var(--gold);background:var(--gold-dim);border-radius:12px;padding:16px 18px;margin:18px 0}
+  .callout h3{margin:0 0 6px;font-size:15px;color:var(--gold)}
+  .callout p{margin:4px 0;font-size:14px;color:var(--ink)}
+  footer{margin-top:70px;padding-top:18px;border-top:1px solid var(--line);color:var(--mut);font-size:12.5px}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow">GMS · Interactive worlds · Bera</div>
+    <h1>The Scrolling Codex</h1>
+    <p class="dek">Every scroll that matters on a non-Reboot world in 2026 — what to slam per slot at each stage of progression, the real odds behind it, and what it's worth in damage. Built from adversarially-verified sources; anything that failed verification is labeled, not laundered.</p>
+    <div class="shelf" id="shelf" aria-label="The scroll toolkit"></div>
+    <div class="hero-meta">
+      <span class="chip">Research run <b>July 12, 2026</b> · GMS v26x era</span>
+      <span class="chip"><b>19</b> claims verified · <b>6</b> popular claims refuted</span>
+      <span class="chip">Post-<b>NEXT/Stargazer</b> rules (hammers retired)</span>
+    </div>
+  </header>
+
+  <nav class="controls" aria-label="Guide selectors">
+    <div class="ctl-row" role="tablist" aria-label="Progression stage">
+      <span class="ctl-label">Stage</span>
+      <div class="seg" id="stageSeg"></div>
+    </div>
+    <div class="cats" id="catRow" role="tablist" aria-label="Item category"></div>
+  </nav>
+
+  <main id="panel" aria-live="polite"></main>
+
+  <section class="block" id="lab">
+    <h2>Mechanics Lab</h2>
+    <p class="dek">The numbers under the advice — Nexon's own disclosed probabilities and the expected-value math they imply. Hover any bar for detail.</p>
+    <div class="labgrid">
+
+      <div class="card chart-card">
+        <h3>What a Goodness-family chaos scroll actually rolls</h3>
+        <p class="sub">Per existing stat line, on a successful scroll — Nexon's disclosed distribution, reproduced in GMS tooltips. CSoG tops out at +5; iCoG replaces the +5 outcome with +6 entirely (there is no +5 on iCoG). Max HP/MP roll 10× these values. <span class="badge v">✓ verified</span></p>
+        <div class="chart-wrap" id="distChart"></div>
+        <div class="readout">
+          <div class="stat"><div class="k">CSoG · EV per line</div><div class="v">+1.72</div></div>
+          <div class="stat"><div class="k">iCoG · EV per line</div><div class="v">+1.78</div></div>
+          <div class="stat"><div class="k">Chance of +3 or better</div><div class="v">24.7<small>%</small></div></div>
+        </div>
+        <details class="tbl"><summary>View as table</summary>
+          <div class="tblwrap"><table class="data" id="distTable"></table></div>
+        </details>
+      </div>
+
+      <div class="card chart-card">
+        <h3>Spell Trace value &amp; odds — weapon vs. glove</h3>
+        <p class="sub">Verified stat values for Lv115+ weapons and Lv75+ gloves, with base and Fever-weekend success rates. Lower success = better stats; that trade is the whole game. Every other armor piece pays a hidden bonus instead: <b>+1 ATT on your 4th successful trace</b>. <span class="badge v">✓ verified</span></p>
+        <div class="tblwrap"><table class="data">
+          <thead><tr><th>Trace</th><th>Weapon (Lv115+)</th><th>Glove (Lv75+)</th><th>Base</th><th>Fever (Fri–Sun)</th></tr></thead>
+          <tbody>
+            <tr><td>100%</td><td>+3 ATT, +1 stat</td><td>+1 ATT</td><td>100%</td><td>100%</td></tr>
+            <tr><td>70%</td><td>+5 ATT, +2 stat</td><td>+2 ATT</td><td>70%</td><td><b>95%</b></td></tr>
+            <tr><td>30%</td><td>+7 ATT, +3 stat</td><td>+3 ATT</td><td>30%</td><td><b>45%</b></td></tr>
+            <tr><td>15%</td><td>+9 ATT, +4 stat</td><td>+4 ATT</td><td>15%</td><td><b>25%</b></td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">Fever now runs <b>every weekend</b> (Fri 12:00 AM – Sun 11:59 PM server time) and is <b>permanently on for MVP Gold+</b>. It also bumps Clean Slate 5% → 10%. Magic ATT on mage weapons; armor/accessory stat-trace values scale with item level (see StrategyWiki's full table).</p>
+      </div>
+
+      <div class="card chart-card">
+        <h3>Cost of finishing an item — expected attempts &amp; slot repairs</h3>
+        <p class="sub">A failed trace consumes the slot; you restore it with a Clean Slate and try again. Expected tries per finished slot is 1/p — here's what a full item costs in attempts, with and without Fever.</p>
+        <div class="ctl-inline">
+          <label>Slots <input type="number" id="slotN" min="1" max="14" value="8"></label>
+          <label>Trace tier
+            <select id="tierSel">
+              <option value="15">15% (+9 ATT wpn)</option>
+              <option value="30" selected>30% (+7 ATT wpn)</option>
+              <option value="70">70% (+5 ATT wpn)</option>
+            </select>
+          </label>
+        </div>
+        <div class="legend" id="attLegend"></div>
+        <div class="chart-wrap" id="attChart"></div>
+        <div class="readout" id="attReadout"></div>
+        <p class="note">Slot repairs assume the 100%-success Clean Slate from the trace exchange (20,000 traces each). Innocence 100% = 12,000 traces (full reset); Ark Innocence 100% = 24,000 traces (re-rolls scrolling but <b>keeps Star Force</b>). Post-Stargazer, most gear gained +2 base slots — check your item. <span class="badge v">✓ verified</span></p>
+      </div>
+
+      <div class="card chart-card">
+        <h3>Chaos-glove projector — where does your ATT land?</h3>
+        <p class="sub">Exact distribution of total ATT gained on the attack line after <b>N successful</b> Goodness-family scrolls (convolution of the verified per-scroll distribution — not a simulation). Seed the line first: chaos scrolls cannot create a stat that isn't there.</p>
+        <div class="ctl-inline">
+          <label>Successful scrolls <input type="range" id="convN" min="1" max="10" value="7"><b id="convNVal" style="font-family:var(--mono)">7</b></label>
+          <span class="switch" id="convKind">
+            <button aria-pressed="false" data-k="csog">CSoG</button>
+            <button aria-pressed="true" data-k="icog">iCoG</button>
+          </span>
+        </div>
+        <div class="chart-wrap" id="convChart"></div>
+        <div class="readout" id="convReadout"></div>
+        <p class="note">Read it as: a "perfect" +6×7 glove is a fantasy; the fat middle is what you should budget for. Success <em>rate</em> per scroll is a separate question — the "tradable iCoG is 20%" figure did <b>not</b> survive verification <span class="badge u">⚠ unverified</span>, so attempts-per-success math is deliberately omitted.</p>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="block" id="fd">
+    <h2>Where scrolling ranks for damage</h2>
+    <p class="dek">Quantified FD% per upgrade didn't survive verification, so this matrix is <b>editorial</b> — the community's working consensus, not measured data. For your own character, plug gains into <a href="https://brendonmay.github.io/statEquivalentCalculator/" target="_blank" rel="noopener">MathBro's stat-equivalent calculator</a>. <span class="badge u">⚠ editorial</span></p>
+    <div class="fdscroll"><div class="fdmatrix" id="fdMatrix"></div></div>
+    <div class="callout">
+      <h3>The honest priority rule</h3>
+      <p>Scrolling is the <b>cheapest</b> damage you'll ever buy at every stage — but it's front-loaded. 70% traces on day one are unbeatable value; each step past that (30s → 15s → chaos → primes) buys less ATT per meso. On Interactive, Star Force and potential cubes dominate your meso budget mid-to-late; scrolling's job is to never be the thing you skipped, then to become the perfection game at the very end.</p>
+    </div>
+  </section>
+
+  <section class="block" id="changes">
+    <h2>What changed recently</h2>
+    <div class="card">
+      <div class="scroll-row"><img class="px" data-icon="golden_hammer_100" alt="" style="filter:grayscale(1) opacity(.5)">
+        <div><div class="nm">Golden Hammers are gone <span class="badge v">✓ verified</span></div>
+        <div class="st">Post-NEXT/Stargazer (GMS v260–262, mid–late 2025): the hammer system was retired and most equipment's <b>base scroll slots increased by up to +2</b> (GMS previously allowed two hammers). Leftover hammers convert to Spell Traces. Hammering is no longer a step — any guide that says "hammer first" predates mid-2025.</div></div>
+      </div>
+      <div class="scroll-row"><img class="px" data-icon="spell_trace" alt="">
+        <div><div class="nm">Fever went weekly <span class="badge v">✓ verified</span></div>
+        <div class="st">Spell Trace Fever runs <b>every weekend</b>, Friday 12:00 AM through Sunday 11:59 PM server time (70→95 / 30→45 / 15→25), and is permanently active at MVP Gold+. Waiting months for a fever event is obsolete advice — you now schedule scrolling around weekends.</div></div>
+      </div>
+      <div class="scroll-row"><img class="px" data-icon="innocence_50" alt="">
+        <div><div class="nm">The trace exchange is your safety net <span class="badge v">✓ verified</span></div>
+        <div class="st">Clean Slate 100% — <b>20,000</b> traces · Innocence 100% — <b>12,000</b> traces · Ark Innocence 100% — <b>24,000</b> traces (resets scrolls, <b>keeps Star Force</b>). Pure Clean Slates (1/3/5/10/20%) drop from Elite Bosses, Ursus (10% via Aisha), and events — but skew low-%, so don't plan around them.</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="myths">
+    <h2>Things guides get wrong</h2>
+    <p class="dek">Each of these was put to a 3-vote adversarial check against live sources. They failed.</p>
+    <div class="card" id="mythList"></div>
+  </section>
+
+  <section class="block" id="sources">
+    <h2>Sources</h2>
+    <p class="dek">Verification favored live wiki data, Nexon probability disclosures embedded in tooltips, and game-client data via the maplestory.io API. Bera meso prices did not survive verification anywhere — price scroll-vs-cube decisions on the Auction House on the day you spend.</p>
+    <ul class="srcs">
+      <li><a href="https://strategywiki.org/wiki/MapleStory/Spell_Trace_and_Star_Force" target="_blank" rel="noopener">StrategyWiki — Spell Trace and Star Force</a> — trace stat tables, exchange costs (GMS-corrected 2025)</li>
+      <li><a href="https://maplestorywiki.net/w/Scroll_Enhancement" target="_blank" rel="noopener">maplestorywiki.net — Scroll Enhancement</a> — fever schedule, chaos ranges, retired systems (edited through Jan 2026)</li>
+      <li><a href="https://maplestorywiki.net/w/Incredible_Chaos_Scroll_of_Goodness" target="_blank" rel="noopener">maplestorywiki.net — iCoG</a> — Nexon's disclosed outcome distribution (all 11 variants identical)</li>
+      <li><a href="https://maplestorywiki.net/w/Dominator_Pendant" target="_blank" rel="noopener">maplestorywiki.net — Dominator Pendant</a> — base stats cross-checked against GMS client data</li>
+      <li><a href="https://grandislibrary.com/content/upgrading-enhancing-equipment" target="_blank" rel="noopener">Grandis Library — Upgrading &amp; Enhancing</a> — best-practice consensus (stale on hammers)</li>
+      <li><a href="https://grandislibrary.com/content/progression-guide" target="_blank" rel="noopener">Grandis Library — Progression Guide</a></li>
+      <li><a href="https://www.whackybeanz.com/guides/spell-trace" target="_blank" rel="noopener">WhackyBeanz — Spell Trace</a> — fever corroboration</li>
+      <li><a href="https://www.digitaltq.com/maplestory-maplestory-gollux-guide" target="_blank" rel="noopener">DigitalTQ — Gollux Guide</a> — post-revamp shop stock and limits</li>
+      <li><a href="https://maplestory.fandom.com/wiki/Item_Enhancement" target="_blank" rel="noopener">MapleStory Fandom — Item Enhancement</a> — chaos "existing stats only" rule</li>
+      <li><a href="https://brendonmay.github.io/" target="_blank" rel="noopener">MathBro's calculators</a> — the standard tool for stat-equivalence / FD math on your own character</li>
+    </ul>
+  </section>
+
+  <footer>
+    Compiled July 12, 2026 from a 97-agent verified research run · item art © Nexon, via maplestory.io game data (GMS v253) · badges: <span class="badge v">✓ verified</span> passed 3-vote adversarial check · <span class="badge c">◆ consensus</span> community practice, mechanically consistent with verified facts · <span class="badge u">⚠ unverified</span> plausible, failed or skipped verification · <span class="badge r">✕ refuted</span> contradicted by live sources.
+  </footer>
+</div>
+
+<script>
+const ICONS = {"spell_trace": "data:image/png;base64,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", "chaos_scroll_60": "data:image/png;base64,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", "csog_50": "data:image/png;base64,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", "icsog_60": "data:image/png;base64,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", "mcs_60": "data:image/png;base64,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", "clean_slate_20": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFoAAABaCAYAAAA4qEECAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAEQklEQVR4nO2c4XGjMBCF5ZlrAJcAJeAScAm4BLsEU4IpIZRwlBBKCCVYJVgl+CZ/pCWnDQLEC87s92stY8V5szyvhKQ/6vV5qp9nN3bBbxD6JRChQWxR6ElW8HzGcQ6t9zZO04eN27aycZEX3s/usyP3JaylbFHoX4kIDQIt9Oh9HssKQuiJXeTELur6ZOOyLN0HksSGWrtrns+7jY/HzMZd5/5fyWgQIjQIhND29qG2oLWr8dN0C2MOR0IsgtK2B297XWVqDMloECI0iLWE3pRdGKPpKxI7i+j7xrUS6zDGkParjbWuSbuvxyGS0SBEaBAxhWbsgs4hLLELo+Lgt4U8zW2stfbGaZqSfpyNVFWtGGSuA40IDWIloY0n+v/VtC79n+V7HP9bPSlGcuIKmvyt6tKoAOQJy1YQoUGsIrQxPYkH75DY/+v/Ta8qDsTWtPG2f7GLUVsIQTIahAgNYqnQdgTyeLinDG3nphPL4sPGQ4tYYgVLPkssS+GQjAYhQoOIKDT5NWcrjWn9hEEnJqdWL4lCIRkNQoQGsVRoW8zv9wdSgbhKo26ONr6e/07sPsQWkLXDfCSjQYjQIMDTpEsqhPjciJVVjVvi9Xi823i/H6wUnT3vIRkNQoQGARZ6vhWYyW/MZw3DkowGIUKD+DGhF02HrM0K30cyGoQIDSKm0GTewxX597sr/is671G6dh6cp1zLNxvTwQv9/lk2f/AiGQ1ChAYBFXqwHjySLZgF3SRBD1jifE/JaBAiNAiA0NyUKbkCOZHB/l3iIzJgeV1EaBBrCW2L+Sw72SL/48M90biQje23sxssTCXPz972XrtlaXnqHhZX9dF3uSqL0ttuItmIZDQIERrEJp6wcLf/VDi7oOdvJMwysK7r1JpIRoMQoUF8J3SUXfHc0T3vb5Hsoid2kTu7aJqLjZNk2qrR6/lm48PhRN+SdR1bR4QG8VXogI3zD7Ul6A62nFQ1SersIk3oZnn/srS6cQcJ5nmuYiMZDUKEBvEptNcuuMP31oeZXDD+6daUHL/TdjVpp3Yx3v/aj4Elo0GI0CAGQhvdkZi8wd2FQYRYwfj+FG5LHR2LdF1r43Nx815Pqwva5W0wSLmQd2TT/UshQoMYCJ2k7sTvnswaDs8BZ3612Q3147e/YY/xMfTF6DVF7p6SNJ2ziJJMw7aNv6NDE98uKJLRIERoEJ9C29tkt9t5z984Xdyd9HZzqysNM4gYVBRcdUHC04k9oC8Kjaroy70ah5tXnT2ukYwGIUKD+Co0WUyeeR+NtI1/XcRCDkz7GgdqTJ0DDdntP3qGkWQ0CBEaxHdCc0V7EimmFGqcJTYS/3TCYayZ2F4jGQ1ChAYRKjR3+6cB7Vw/Ie1bIIrtSEaDEKFBzBE65DZf+1TBWH1OvWZqbJGMBiFCgwgVmivOQ2xkSUUx9VgxjjWsbFKfktEgRGgQ/wB3cFXD2SmxkwAAAABJRU5ErkJgggDcAXsibm90aWNlIjoiR2VuZXJhdGVkIGJ5IE1hcGxlU3RvcnkuSU8iLCJjb250YWluZXIiOiJpby01Nzc2OGM4Zjk5LXE5NmZrIiwiZ2l0SGFzaCI6IjczMTA4MTU1YzdhMmEwNDExMmEwMjY1YTExOTdmY2JiZmM1NTY1MDEiLCJ1cmwiOiIvYXBpL0dNUy8yNTMvaXRlbS8yMDQ5MDAzL2ljb24iLCJjcmVhdGVkQXQiOiIyMDI2LTA3LTEyVDE3OjE2OjM2LjcyNjk4NDRaIiwibWV0YSI6bnVsbH0=", "innocence_50": "data:image/png;base64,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", "golden_hammer_100": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGYAAABjCAYAAABpEnXRAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAGeklEQVR4nO1d0bHiOBA0VS8BXwjeEEwIvBAgBAgBh2BCwCHwQoAQIITnENYhcN66wmrppkHCZm/2mP4ajCwMXdM1mhmJj8zwL1yv6xxe5mRYdzNms6bLJoYRoxRGjFK8NTG9ZBXwEiWrIDaihXlauI4S12ZP4q2J0QwjRileQswroprIORnYvShT5c2o5s06ZfL6vG7g5eVm9M98geuDrMV8X/MYpTBilOJVxIBc1Ht5SLW5Wb3Ls3mKCDvxedy9p1WzlAbX52vS5NV8Jn6BXuJ28PJ0M1DimKyZxyiFEaMUWohhkdLiZlw2zfbZyTsSAy0OIFkdqM7pL2eX8LG5vF7sJcu9aF0g1svUcDOTayZrWogxBDBilGIyYoIFIMBFX3fwUL7KfVqkRMEka/ETbCdZbVW5h1yXbswF1o4lXAdcv931O7KGQjtMah6jFEaMUowihstXxnJBSdGXL18xirh/PCSHKGsB9tfM2UsnNShfp8rJ1wKWpm2DKTGHAhTuenB2IGu48Bx+H/MYpTBilGJCYvYQ1mwg3Hm1fCHY+AiJW7rPbSsnayhHBTz96cvZn2BPBfMYpTBilGJCYv4r+UIwyYqYs5UjK5QslDKUr6BSKVYtMz9S7aQxliv7A2DEKMWUxLAKI8rXsHIbJ18TSRbJd+Gisq1kiQuAcdkJbLbQftiIYh6jFEaMUiQTc6etFHPfg3xhw8OixiFjoi+4l0kTQQdxUo7fBO+FXNnnlzxn/zuIjRa9NEVp3yOYxyiFEaMUlJggpS+2kqLdS9bjtlImNYVcAfQwQrKwGSNPba4F9L8Ji76e7upnMI9RCiNGKTxiAvliUZbY37U4JDXI90uyJksCkS9UONY/lixfLZVKUb5sD+YbwYhRipAYMcdVzZ181Qcs6bFoKqZi6MxeHt2Hiv33vrq0ETFQsnxBrmz2w31YEImxNP7kMI9RCiNGKT7YQjJOviIky4Oc48IcGvZuYcWwnXwJpxvmMUphxCjFL2JYTmwESEo/pnpY5jB8msAHIzQv1Q+fi22u2I3fLx6XcP0FHWQyzGOUwohRCkpM622nYbmj+eNPgHs7Elnl0IpVLJ28NFA9XESIrCdZEfLlde97uT6MNr2cHqveWq7sXWDEKMUvYsR2TQoiTV2EM+OQIjGXhdsc8yJiEIEnX3XyYnnMQUNJMI9RCiNGKT6w+oZHCB6+Xd/U6gfkzXDvYWL+Kk8Ugt1FthmWhTyoBOnbRhVaac+b2AaMv9tU1UzzGKUwYpQiJAbFaWg86GVtuIhboY+k2oiIWvQtvfkHG7daB89WwPih0hojs5iuK3CPUSGXJJaQuwvyZvgJaFuL7P8ZRoxSeMQEEZrokkFKfJC1M4l2UL684ieXL/FE1sxfnw6zBhHRMOk3dL+hrDGJKyAnttq5h97CJiZsqAtOt8CTYyeJ0MxjlMKIUQpKTKSs5TB+kBE80MZD6Z3fhfNEyNcWlGSHm4ZQRobrKDUMJWk+W6ZXUScvB5jHKIURoxRRxLB8WuYf8ozjSYzmNTyIchQAJMKL6VA62PPg9WERiotE7FtD0fHqIFDKvbRUmfDZ2MkYSTCPUQojRimeIQb8eQ/x12Z1s1gUl0VVS+va2flCHrOHMZj92mG+XpSU/tnwVApRckt2gDZEa3VBc2gop5jTS5I18xilMGKUYiQx3hlliBGLrAqjNWhJ3UO3xKaCMSyfFvMvToONssaiNa+XmHeTsAgtCeYxSmHEKEUyMZGp7KdzRMHCEKfEaiaRL4zWNkOE9kTeb4iyliBZbOF5WHs5QJcz9MsBSf+PaR6jFEaMUqgjBt0c3b+P1lbZQ8jyFcz/MO+XwWZ3jL5Qvoq4Ht+nIzR1xBj+gRGjFC8n5nh2fyrJdgR05I3mi90gmh7qPUmz4fygdljMZJXQLeyeQllDO/iXJYzQxJKEnSL7h8GIUYrJiDkc8X9w0c1d4IOK5ctXJ45hmtVNtOUxJy96ZcKeMVHWsJHjvIfnKWgglrTRyTxGKYwYpRhFDMoXSlPXoXx1ok2l6QWShfDrEbK6eDXRnZO14xEOyv50rXAXWJqWGT1SMunLmMcohRGjFL+BmFywer/OM/G6f6f8DkpcHhPs5I/fYBEa2qjEtB238cZgpTVpF4B5jFIYMUoxipjV53yWvRHYMZV3+ujYPs2HMI9RCiNGKYyYBATRlLjv8s74JBgxSmHEKMXf95KiiHY1nlMAAAAASUVORK5CYIIA3AF7Im5vdGljZSI6IkdlbmVyYXRlZCBieSBNYXBsZVN0b3J5LklPIiwiY29udGFpbmVyIjoiaW8tNTc3NjhjOGY5OS04aDdnZiIsImdpdEhhc2giOiI3MzEwODE1NWM3YTJhMDQxMTJhMDI2NWExMTk3ZmNiYmZjNTU2NTAxIiwidXJsIjoiL2FwaS9HTVMvMjUzL2l0ZW0vMjQ3MDAwMy9pY29uIiwiY3JlYXRlZEF0IjoiMjAyNi0wNy0xMlQxNzoxNjozNy41MTM4ODY3WiIsIm1ldGEiOm51bGx9", "gold_potential_stamp": "data:image/png;base64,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", "epic_potential_80": "data:image/png;base64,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", "prime_1h": "data:image/png;base64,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", "prime_armor": "data:image/png;base64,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", "prime_acc": "data:image/png;base64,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", "safety_scroll": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFcAAABUCAYAAAD3XKvCAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAEyElEQVR4nO2c7XGjMBCGycw1oBaUEpQSSAm4BFwClAAlmBLiEkIJoYRTCacS7pyZi/Ylow1S7CW5m31+yWSRyTu7q0Uf/lEpb/y+UT93bw0VVxAVVxApca8JsTvm+q3CNkndnuiDMZ/uZx4P8TnVcwVRcQURF7funorsMayu6YclhNj0yxzbnT3HtrGh2iJ4Sh1jaJM26rmCqLiC7Cru4MZtoyfH/CHjXgYM4Qqao6FwHjETLNt9rv4Xxl49VxAVVxApceOLAI7+PYz4GFb90m12aK8o7Pk+P3+vsZS+rE93pJ4riIoryK7iYmjnhNW/jnquICquICruX0xGNTI09LZwnJrYnvpHNNOViD1QcQXZQ9wYJpfwoenE4Tk2u5qm+8aZwq0Uc8WLRgjb04ylqOcKouIK8i3EtTY9zYjpIoeclHJq0+Hv/Zy8jn32Z3rOU0uVgzEvZH980AXKPVBxBdlb3GTl0K7SwpC8cVrSi4BIV0+xbW2dtDlOXEVB4V+ajjjUcwVRcQXZW9yYCroTjbCuhhU+iux1aGcsGq5SB2Of857BpRTE+wXaNmmjniuIiivIl4kr8S4/NJ4+GKpAxnPG9iQ0MVi9UJ+YUqyDRdUzfC+gniuIiivItxMXpw2DrzZhR/9Ao3kINJoLbH+onKNO8fXj24n7P6HiCvJl4lrcS2Rw3gCm8hwV8waK9tpRmLvVnqR0zA/MtEROFXHN6oZ6riAqriB7iBvnE4anF8bEF14vtfka1HMFUXEFyRU35/TiXVVA18BRIxi1cXAOC5bkVDnMi4c2WTSGrtua5gf6KV0V4HcNLX1A+2teOtRzBVFxBflI3JgKnl9+bnb0+HCfTB244oDTen7Go09U5beW9g+MS3pFgAtVA2khLFhFwMsIph3MFp5SkPeUUnDegEtl/eEBH0N3Oe6BiivIe3GTqcDZ9AIcwqWOfqRwCzA/ULXp41HepysE5Dyntx7hnRZWE/DxMRW0jlZDD7CZGVPBNajnCqLiCsKKO8Gim3MUS22d3pHIpY6hw52HcI6AWdTrA6YLGP2h3Tbp3Yze03NO44Hu9env8t1z8jq7dhpmsOEOgBPquYKouIK8irs5JYiz/QuE2OLT8YP2XLo4ddsVCAc+Az4CpgIDW5IMfBVutD6PdMSpgRThPbdBensLE6KeK4iKK0iWuFz459gvEEou4wcOcl5Y8HH6I4W2demVyBA+v1oxNPRq0p+pSsGUUjHTreq5gqi4gryKG126P9Axn4YpsDksE/I4xZeXXrZDmBvNV3MXgHUUzqUpYt1n2elO9VxBVFxB3osbU8RlNCz6SdVbpZF52U4dXFrA8F/Zw0IntuuWfi0KN2O38LuO/UxzHfO0XSEg6rmCqLiCfCRuzj6EGNuXNPKr5IsxJEspHfExXWAbwx+ZPNnM0wH/dA9tzGvJPKWeK4iKK0iuuCaj/ZhhE7mE26kqANOIgTlEV9NBbKwEhox6nw//Vbo4Qjt9hmrdjilCPVcQFVeQj8TlQttmXOf6QaaqgEvYbv/gAnDIOIj9Lvxxf9VNjneq5wqi4grymWqBozSUSu37G/VZalPajqjnCqLiCvKRuKutwdDOSRHXbBPcfGfPRCJNFfWpniuIiivIH8EgcSqDT7EWAAAAAElFTkSuQmCCANwBeyJub3RpY2UiOiJHZW5lcmF0ZWQgYnkgTWFwbGVTdG9yeS5JTyIsImNvbnRhaW5lciI6ImlvLTU3NzY4YzhmOTktczg3dm0iLCJnaXRIYXNoIjoiNzMxMDgxNTVjN2EyYTA0MTEyYTAyNjVhMTE5N2ZjYmJmYzU1NjUwMSIsInVybCI6Ii9hcGkvR01TLzI1My9pdGVtLzI1MzIwMDAvaWNvbiIsImNyZWF0ZWRBdCI6IjIwMjYtMDctMTJUMTc6MTY6NDIuMzkxMTI2MloiLCJtZXRhIjpudWxsfQ==", "guardian_scroll": "data:image/png;base64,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", "dominator_pendant": "data:image/png;base64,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", "sup_gollux_ring": "data:image/png;base64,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", "absolab_gloves": "data:image/png;base64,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", "arcane_weapon": "data:image/png;base64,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", "black_heart": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFoAAABgCAYAAACdSWXJAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAG3klEQVR4nO1d3XGrPBBVZtKAbgmkBFICLsEuwSkBSjAlQAmmBFNCKOGqBZWQj/vwaQ+MFqT4Zn09s+dJIbJQzmiP9kdyXs2T41J+cb+yzHMfe9hML+Yn8fREPwuUaCE8JdEruUCJKJg2wsXa85hBUn5CRp6S6GeEEi2EbKIftctvyEUJ7QrGr5lxGvhxhPZkfhC6ooWgRAshieif3uU3YJk2Jxfn/9vX6zV06Ps+tJvx5QJzODHzTJlbFnRFC0GJFgJLtMAuj6aaIkfYDnOY3xvmwMmFc/iqx0BXtBCUaCGkEo1mG5WLqgqPTVmSujTtYpf/YMZE6cDxjyYDnFxge57DaHawIZuIrEBMV7QQlGghbBEd9QQ4ubjdbqF9OBy4MavYQ04ivr7IhCdSBTO21J48ycIwvtGECy5+WoDzdkzC86x0q65oISjRQsiWDsT5HFILC7kYR9rYV7t8GBMDjc+OJKKkIU1LSrCQiFygjOB7V/kWTiphRoT5syBg8XQrjq8rWghKtBDuInqa9osSaKqIS5EnF4OHX2SCy3WgtzObeVTWcJ6rzwbvaxXgoBwFgnRFC0GJFsKC6I0YPxrvY27Be7KYrr7GuhsHfZoecgJvEJgwcpGSo0CT5+QCg6zFZ8e4XNS/qQ/KWmnob1zJCOppmISuaCEo0UK4K2Cpzx11sNQF8xIIbyFdCfLS9r+oD8hLrlxgehY9orqm4s+lpvFfftFEUS4qqBWhXAxuCO3CwrsSSrm6ooWgRAvhdeVpcAVQcuzB5N1EUuAdfXRkdnwPKYEKpAZzEegtcMEOAuUCYS0pH8pI08b7o1xgGpaTi5VHhGIZPR+iK1oISrQQ1kRHpWPRAUy+OlJhBB4b+wEm5sgOS0v2OY50GusI44yGTBVlBFOyXI4FPRbuOX4Wg5f3DwqgMBjZkAvujEp0ErqihaBEC+EP0VxlIdjztfuEDmRKZbT2sNrBJ/rB9a3ZQ65cINDT4DwZ9FK6I4158hjskKxhMILjryo1pHcALc4+AEq0ENbSwR1/ygI6/M7RKbDqSOY5grFZGw8iuNxFLlBGsHCMcsHJSwlXWwa+PrzLm65oISjRQsgmemxpG3aOLAZSAosgZSkXPTynIGWY6Kx611HqFSs4aPLcydW2baPPEVwOBLE4iQqqwAVEKdAVLQQlWghJRHMmM/RkYscrJDvgMKkfMdPJlF4AnDlzRVUud8HNmQtkEPdIBAdd0UJQooXwh2i0k6jNTI52fAuZ1OpM7f6AWUN6XtfUPsFFOO/jd0zQ00g8TB4dh0OKLKBnkigjuxzqihaCEi2EtXTgXYwQgjQ9pUy7mnb2viUzt1W45WYqC+nHBm+8IeIpTS4YwSrMMFB0xHkpKbkRlAWUnRS5WKVGtcLyr0CJFsKaaDQBtL1gt5Mn76IsyMwnyI06i0VbCCLcvjmjXKAHgm0OuYFGipey4YFET41y0BUtBCVaCK9YQJx30qh0cB7IEdIPlQGvANKkuAeXFVQ0fPygKHoLeBvXeM57Ibhh2O0zYbUVMqkjCAHGSc2wON2KL4hKh166fzCUaCFsEY0ygnYeNGJh/gWZWFlgrRKCAk/WllLp2Li8T6MvPIH93EhKatS6+PwN/1VFu9AVLQQlWggLohM9kB76hzNbzsYtCfMYKBcpuF0TpIDxNCbuYkm+p4Hn2LI8DYSuaCEo0UJIJZpLpYZdmLuGlisXiMMppXgal5cU72KRVxlIFVZ3Ur7taSB0RQtBiRYCS/TKA8Ff4bdgRS+q42dzZST3fgoiVy7wXSu54HIa3/6HC7qihaBEC+GvEY3fa1E0JCOnlkyMu2OCbTRn7kQoIlcusH8NcuEXckFJGe9dGKh37+a70BUtBCVaCGmnSVOOjcGejYfS8Rbq5OlaGZowd/SL8zTu8S4WcuHprJvzdENl8vQH+L/071l0RQtBiRZCEtFYSbFQSkEzfP+glCnKBeJoyTXBC+ycp5Fy7oKTHRzzXPwOWjA5Oj3vQCKcGXEgLjryCe0odEULQYkWQhLRI9x+LWwVzKQwVbDPc/EZ7HB27KPfcI5Fj9mcHfV/C2abG7BwuZFjcQu/mDwcV/NjiJq8cSkn3TmJcExbT5M+Ekq0EJK+YHA2sdCefB/aeE6jsGUwn8peFlfqY4Pjjl8VXTC32asJ/YfpsGvas0SE93pP4jTPM/rcL4skWf9j5R7oihaCEi2EVKKjJubBj3B4n81YkAILEhS3SOupj7UkHZXt4AwZ3n438F46hIEpTZzb3D0ruDBpgYkGLP8ilGghbBHNOeeMjMR380Q7JenwWMz18HyhHCgXOAd4XfbN+VxJyYKuaCEo0UL4D/eYRPByM3g1AAAAAElFTkSuQmCCANsBeyJub3RpY2UiOiJHZW5lcmF0ZWQgYnkgTWFwbGVTdG9yeS5JTyIsImNvbnRhaW5lciI6ImlvLTU3NzY4YzhmOTktcTk2ZmsiLCJnaXRIYXNoIjoiNzMxMDgxNTVjN2EyYTA0MTEyYTAyNjVhMTE5N2ZjYmJmYzU1NjUwMSIsInVybCI6Ii9hcGkvR01TLzI1My9pdGVtLzE2NzIwNzYvaWNvbiIsImNyZWF0ZWRBdCI6IjIwMjYtMDctMTJUMTc6MTY6NTYuMDQxMzE2WiIsIm1ldGEiOm51bGx9", "fairy_heart": "data:image/png;base64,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", "pink_holy_cup": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAFoAAABaCAYAAAA4qEECAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAG9ElEQVR4nO1d0ZWrPA8k59wGnBJICaQEtgRSAikBSgglhBJCCXEJSwlxCXEJ/LysNN7f/gJJVicPmidfryEwxxokS/b9lyn+D1NzMvQPw83Me2puutZnK6BEC0GJFoI00VP2udhw0+TULIqS2na0MH5cc3Od0UJQooXwV0RHJeJ6vlPbWra8siyo3XU9tYuC+8dx/NP+bviiZz4M/AyX6kxy4U3m4HVUOj4RSrQQ3kk0mV5KIg7tIXphb6Pd2Wjt2/sh/MjMyDHHubpQuyp5lM8Mex3gjNzrM1287Y+JN2DojBaCEi2EV4mOygV6DqNnqyph3aBAG/5j5PC7OfwuLmM4wzJiSlYLvMAbkBHA/XRFrUHPhNo6o4WgRAvhbUSjd/HXcoHmj7KwBAaCFJOzF1EW3A5+AK/F/hJu5H3NzYwDnNGThuqMFoISLYS3Ed3bjtqXEzv/GKRYyEkskZRXJCIFP7JTMMADFQW3yybumngHL2AdaeUsF+xmhV4HQWe0EJRoISSJnpomWBaANtnPpusoK+G9peAFA5ZTfaZ2DlqQkpQCY4JV6c/1ODXkLARek28Hapc1PA+4U7NHQVq56790reNToEQLISB6KkuUCLaZqqqoPQwDjCeT2VhLMmJdyxkWtsIgo5GSFAdf9r/oR4n4AvnCF0cvqKwrlgvPAYh3mmH5SCjRQgiJxhqGPOdPsjEF9Ecjh6koWEY6Dl6uZ15D8JAYPfTxJCnCgeuPSdW1wLUXxBk0AhPEe/CaMli7yLyhJ9rbPWnT7XSDF2Cu/PzGP22d0UJQooXwL/A00LtIyQXamPfgjdiHtm0qVqZrgUsC7CHgWkQAME6XGgNwHqOd+DpJav3Eeb4/LnWm4yfmKm8MuVNjlx1/2jqjhaBEC+HfHGiQRUyD5fAC7QrlAj1+52n8tmtvdJ87NYNaiMyBukB2A2FKVqMMHgcRvzJEUfN9xmOXPYKHV8Tn32x3dxgGFadwLZSHjZ0/wp/U65CGEi2EkOigpgo+8+hdgFzMUQSvA+B9zALjRulwj72I4PYFBkHrrv0L7NstelxR70tntBCUaCEERAceCKxd/ApGOMNiB/oiB57GEqBc5PG1jgzXQBasdRjwNIL+hvt9F/dkwkfjZ/vlgWCBfdQDSUFntBCUaCEkid50HToSj9OkaNplIkj5YKCkBFLTP5aaJdAZLQQlWgjvqyZ1UP8AZliiQ5EvCGT8ewIQ556/D8qIzRv4S/v0PXVGC0GJFsLbiMY6CuegUhRC/2Q9KJr5giAltb4ReAiYCOrWeQ7tCHvus/dImc5oISjRQniJ6Kk5bX/a225P6x417EIdDVRsQi1HUyQCmReWPYOk7YL7oERgXjobWWq64QsvWbW+gdAZLQQlWggvEs2plPv1St787vB1+mnn+Xf0ykBSEmd3LDnTIyh0BZNPFMAmJQIDHOuCwORpuUDojBaCEi2E14g2UGIBG9K/mzNVeG/b3SWLIM/jGRkMfJb1u6f7USJsOPwtcoHQGS0EJVoIq4m+1yeSCG/YdTBYfQr9t/pCHv+uP1DC99jt3nLYoHUv9Ucl4tpMJIkG5NHDrtivbrMqstIZLQQlWgjh9jc8zheCER94F7y3xVSw5wWKT02FZ+Vw0HE7feOROHv4aTLDXbdPJYJJak5QctaGGZmnvYVLOdGzza9CUU1eZfS+buDN9fN4ah/s5mHyWme0EJRoIYRE454O2Apn8HSs0LuI3xUFqIR6L89mmCWOxPmFqFwgfsnI0yVb821AHlk6/qN/1RHHOqOFoEQLISA62DFmHR7oyZ92DFLQu4ie6DF/qa2HPS8ZbiVz3E5+tMn8URamGy+9bnb76PjVAM8qL+PbZLB/dMEYlY5PgRIthIDobXdEG47uy7jVFx8bgt6FG1gunHO098zCznlUptFb3GIWRZVDZgRKy7B/cMOS9RNKKGMcNjo+49hY3tZb1LyZZ35k6nepddsEdEYLQYkWwmqi0fwLYyi7mQclYY7626Elcxv9GJWI6RpNwgQ4HKGsK5E9+a7q7BH2Q0/PgGcB9vZIWSFjzvSOueO9diO8e2+71K7+qKTojBaCEi2E1UR3Iy9L1BDIFHlJ7R7qJWa54M34EGikzD+QCMDlXD3sT13bwJE+KXmZJYX0q7cteEoF3dR5BzJoU1X10YNIdEYLQYkWwlKiyfZc5slkZongrMTIaU+XucTZOglrAxlJSURqPBaln+vEDtwE8OihDP7bphGDqTCd+/RpqTqjhaBEC+Elol1wRHjwtUXpoKNvNpstnaA1TRC7LNkWF/wwrNquvRbwa4n1kBjmX2gTdEYLQYkWwlKil0hECjiGbHWWkXiFuix2if4l3oUuk34ilGgh/A8bpMLQ2C7+SQAAAABJRU5ErkJgggDcAXsibm90aWNlIjoiR2VuZXJhdGVkIGJ5IE1hcGxlU3RvcnkuSU8iLCJjb250YWluZXIiOiJpby01Nzc2OGM4Zjk5LThoN2dmIiwiZ2l0SGFzaCI6IjczMTA4MTU1YzdhMmEwNDExMmEwMjY1YTExOTdmY2JiZmM1NTY1MDEiLCJ1cmwiOiIvYXBpL0dNUy8yNTMvaXRlbS8xMTYyMDI1L2ljb24iLCJjcmVhdGVkQXQiOiIyMDI2LTA3LTEyVDE3OjE2OjU4LjYyNzE2NTVaIiwibWV0YSI6bnVsbH0=", "cra_hat": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGkAAABXCAYAAAAH8mvnAAAACXBIWXMAAA7EAAAOxAGVKw4bAAAG0klEQVR4nO2d3ZGjPBOFRdWXgAhBhIBDwCGYEHAIEMI4BDsEOwQTggkBQoAQ/O3ecA5b0iJmPDvut/pcyRrxY071U62WzPzPvLeeXzg2Mf8RvbtJKqMmidC7mOTFWtFH0G7yNk23S0IHi8Pgu5ik+ovUJAH6SZNmHDHWcosB1DQdY425xqL+/DrSH3CmrpSHQY0kAVKTBOhfmLSauTHiGGsmhDVWzHjiY34evUO6Y8r3+Vbo00gSIDVJgL7LJGRuD1DEWe9Y0w2Bs8RkdCQ+/TRZ/kBN/0nzGhjsTu+FPo0kAVKTBOiVJq0ibghkYlNEVrbI3Kyfm2EkWrOmoW3ntjs80H/b/fjkVyNJgNQkAfqqSV7EsQbK3GJqbjzoUaVzO2t6jOH6HqMvKgPE+IkPcG5uDl2H8fmVDsaYqd39swxQI0mA1CQB+oxJQNydIj6AmilUW1tkd/jQfwBHu6RC/5jN7fSI7CuUuVlCU0jW8Bjisstxb10bGAMMfrhydQk5p0vtL9vwqJEkQGqSAMWa5EccKQZrj/oyt7PmgCGLFHA3N8+Or4VjOWWcCGvjHZhKd5Shuc9ngMYVc7O2O+NTfd+2PbB3WB3OmnX0aSQJkJokQH8zaR1xXIyb/FnWo0Y0pyVlZROQxZi6pBhTfWD4LqVM73rEOZsz2kSj8bGjfs4GIRuoAVYmo0FoxmGN0d16R7gK99yb4yr6NJIESE0SoD9NWkfcYqdICHHIxNK9HzXjHdnXBSW6X4gD+syB+hvgbl/SeRh9R0YfrrtE331u8yS6tnu0g1hbR9lCNucP3iGuxrV648/6NJIESE0SoDiTAssNy40fvJukonZHg/gAYKqdgCnToOlaR2NwnonOSasKf4gudvN31y6AuAm4nlrc0AJYjlEWEi68L/14LKim17Sa3YmVmiRAv01CRnf1Lz0Mg3/XyBTaz3ZD1I5Ipky2x+pqkqHU/xyRrpUp0FcQITqq3Z1roHV/wYyXJ6fjAyhb4C5CwwUo3re454GWLcYzMMjPJy9Q6zMO6em9J6QvBN51R6z23i6dZneSpCYJ0NIkztyWqRuaQ2gJFs3sQptGaIWhr2h19QQOJhlQcK+BkcsJKAsjjpYqeiAuSUN4Cexp7nAsI66/Ux2PsJnQxPnxATxONMm1fCmHDwOdyFk8h+sZE/DSAH0aSQKkJgnQwqTFfHSBOzR5WYG3m4WWAxhxjIhQ7auocbHjCazsFj+apZVZaidJPbefVNNLSvSbwAaVlMaMPWVcGTLejibUzzPqgfy9nj09REurzwbfd5iQAfJjtoRiSztXNJIESE0SoGB2N9Bmj/5KyOJJKK2c8nJAKAs61FzT82t3BHaqAmsYN4sfebnCn2Ey+tITkHKv9r7hpjgjs2pSZj0w3k3AONcPF9+ErntrTzj/gWEG9BWE3LTB+OnUzBeuzgfN7iRJTRKg3ybNIdZdsDLoCpqQBkr9aUOrnEeEfF4gtA81Qv7W+LETUmeoDmZK81mVhu6TMP480/mnxmxRG1qYpfcdNB3OeXBU36Osb/wA3ncOddTLsdHanSSpSQL0p0lziA0tZnGZAfqs9U8kXQ50dLeS2ubHNXUnb3+S4ObuY079NCl+ImutOGulyW/1oD9YpLzO4LrlCRjsKSuOkUaSAKlJAvQ3k7zo46xvoleZDC1qZdsVs6njO4TJ6T5F+zoC3Yw+Vt0jWzs4TNgtb7e2fCzGpxkwOPYYMwRWUTSSBEhNEqBYk7zoYzEGecPGcv0jtEkuuHkuQl9BJY619GOxMsWk+/kEyk57IL1wmCDnNOmeLE1aaeJfHfAcTjd836zBs+LaHUsjSYDUJAH6jEnekAxhcCF7Nq9W1KsA3PqYX/cf+Is/a93tgaz+ioyO76cLbXohTRGk10gSIDVJgF5p0vpbPqbjtt/SRyjmtZ/TOnV+i+8f90llOX6riblgGSIrUYwb77xmG9jNw2opoys+nr5+jSQBUpME6F+b9ONvBt6sA2WkVJ980mvwEtpKzcs3OeGuLPmNLjf/c2h1MitWapIAvbtJ668hfge1/kyvv/IPyqjGOGxbrn53k1RGTRKh7zLJbux/1bHfIExOi4LqeAfjV9vMe6N/oW/eG83oy1KzSRpJAqQmCdBXTbIvapuI/q1jQor5/2YkTEJ5a3ERwh3/5j+Avq3SSBIgNUmAPmNSCFkuoj90npj+HxK9HYXKb8+ti8yBulyMNJIESE0SoFdmdyFtzKY2j3/VOQNj/P+BJ1nCi3exbP1PuavSSBIgNUmAPmMSh3DoHSohfSVzi9jVEaWYY2d8JUnyBVS+RhpJAqQmCdD/AczzYIvt0O2FAAAAAElFTkSuQmCCANwBeyJub3RpY2UiOiJHZW5lcmF0ZWQgYnkgTWFwbGVTdG9yeS5JTyIsImNvbnRhaW5lciI6ImlvLTU3NzY4YzhmOTktcDVtd3giLCJnaXRIYXNoIjoiNzMxMDgxNTVjN2EyYTA0MTEyYTAyNjVhMTE5N2ZjYmJmYzU1NjUwMSIsInVybCI6Ii9hcGkvR01TLzI1My9pdGVtLzEwMDM3OTgvaWNvbiIsImNyZWF0ZWRBdCI6IjIwMjYtMDctMTJUMTc6MTc6MDMuMjk5Mjk5MVoiLCJtZXRhIjpudWxsfQ==", "gollux_adv": "data:image/png;base64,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", "gollux_basic": "data:image/png;base64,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", "fragment_time": "data:image/png;base64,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"};
+
+/* ─────────────────── data ─────────────────── */
+const STAGES = [
+  {id:'mid',  label:'Midgame',  sub:'CRA · Absolab',       pill:'Midgame — CRA / Absolab (≈ Lv200–235)'},
+  {id:'late', label:'Lategame', sub:'Arcane · Lomien–CTene', pill:'Lategame — Arcane / Lomien–CTene (≈ Lv235–275)'},
+  {id:'end',  label:'Endgame',  sub:'Eternal · Pitched',   pill:'Endgame — Eternal / Pitched bossing (Lv275+)'},
+];
+const CATS = [
+  {id:'weapons', label:'Weapon · Secondary · Emblem', icon:'arcane_weapon'},
+  {id:'armor',   label:'Armor', icon:'cra_hat'},
+  {id:'gloves',  label:'Gloves', icon:'absolab_gloves'},
+  {id:'access',  label:'Accessories', icon:'sup_gollux_ring'},
+  {id:'heart',   label:'Heart · Pocket', icon:'black_heart'},
+  {id:'boss',    label:'Gollux · Dominator', icon:'dominator_pendant'},
+];
+
+const B = {v:'<span class="badge v">✓ verified</span>', c:'<span class="badge c">◆ consensus</span>', u:'<span class="badge u">⚠ unverified</span>', r:'<span class="badge r">✕ refuted</span>'};
+
+function S(icon,nm,badge,st,odds){ return {icon,nm,badge,st,odds}; }
+
+const CONTENT = {
+weapons:{
+ title:'Weapon · Secondary · Emblem',
+ mid:{
+  sub:'Your Fafnir/Absolab weapon is temporary — scroll it well, but cheaply. The weapon trio (weapon/secondary/emblem) carries most of your ATT, so never leave slots empty.',
+  scrolls:[
+   S('spell_trace','Spell Trace 70%','v','+5 ATT, +2 primary stat per slot (Lv115+ weapon)','70% base · 95% on Fever weekends'),
+   S('spell_trace','Spell Trace 100%','v','+3 ATT, +1 stat — only for finishing stray slots you refuse to re-fail','100%'),
+   S('clean_slate_20','Clean Slate Scroll','v','Restores one failed slot · 100% version costs 20,000 traces','Pure variants: 1–20%'),
+  ],
+  steps:[
+   'Scroll <b>every slot with 70% traces on a Fever weekend</b> (95% each) the day you get the weapon.',
+   'A failed slot: restore with a Clean Slate, re-trace. At 95% you\'ll rarely need more than one.',
+   'Do the same on secondary and emblem — they take weapon-type traces and carry real ATT.',
+   'Skip chaos scrolls and primes entirely. This weapon dies at Arcane tier; spend the meso on Star Force and cubes.',
+  ],
+  math:'8 slots @ 95% (Fever): <b>~8.4 attempts</b>, ~0.4 slot repairs expected.<br>Same 8 slots @ 70% base: ~11.4 attempts, ~3.4 repairs — <b>Fever is free odds, use it.</b>',
+  fd:[4,'ATT on the weapon multiplies with everything else — per meso this is the best damage at this stage.'],
+  mistakes:['Buying iCoGs/primes for a CRA weapon you\'ll replace at 245+.','Using 100% traces for whole items — 70s give +2 ATT more per slot for barely any risk on Fever.','Leaving the emblem unscrolled because "it\'s just an emblem".'],
+ },
+ late:{
+  sub:'Your Arcane weapon is a long-term asset. This is where you upgrade from "scrolled" to "scrolled properly" — 15% traces during Fever.',
+  scrolls:[
+   S('spell_trace','Spell Trace 15%','v','+9 ATT, +4 primary stat per slot — the trace ceiling','15% base · 25% on Fever'),
+   S('spell_trace','Spell Trace 30%','v','+7 ATT, +3 stat — the budget compromise','30% base · 45% on Fever'),
+   S('clean_slate_20','Clean Slate 100%','v','20,000 traces per failed-slot restore — budget a stack of these','100%'),
+   S('innocence_50','Ark Innocence 100%','v','24,000 traces: re-rolls your scrolling but keeps Star Force — the "I traced 70s, now I want 15s" button','100%'),
+  ],
+  steps:[
+   'Decide the tier: <b>15% traces if funded, 30% if not</b> — Grandis-consensus, and the gap is +2 ATT per slot.',
+   'Only scroll on <b>Fever weekends</b> (15→25%, 30→45%) or with MVP Gold running.',
+   'Expect a slog: at 25%, each slot averages 4 tries. Stock Clean Slates (20k traces each) before you start.',
+   'Already 70%-traced and Star Forced? <b>Ark Innocence (24k traces)</b> resets scrolls without touching your stars, then re-trace with 15s.',
+   'Genesis/Destiny weapon quests: the weapon arrives clean — trace it like any Arcane weapon.',
+  ],
+  math:'8 slots of 15s @ 25% (Fever): <b>~32 attempts, ~24 Clean Slates</b> (~480k traces in repairs).<br>Same slots with 30s @ 45%: ~17.8 attempts, ~9.8 slates. Weigh +16 ATT vs. that gap.',
+  fd:[3,'+32 ATT over 70s (8 slots) is a solid, permanent chunk — but Star Force 17→22 and cube tiers dwarf it now.'],
+  mistakes:['Chaos-scrolling a weapon — chaos rerolls <i>every</i> line including your traced stat; primes/traces beat it here (consensus).','15%-tracing off-Fever at base odds — same result, 40% more slates.','Forgetting Ark Innocence exists and re-buying a clean weapon.'],
+ },
+ end:{
+  sub:'Eternal/Genesis-class weapons get perfected. The tools are anniversary Prime Scrolls and patience — and the exact prime numbers are the one thing this research could not verify.',
+  scrolls:[
+   S('prime_1h','Anniversary Prime Scroll (weapon)','u','Event-shop scroll, historically the trace-beating weapon finisher. Current GMS stats/success/boom figures failed verification — read the event notes before slamming','stats vary by event'),
+   S('spell_trace','Spell Trace 15%','v','+9 ATT/+4 stat — the verified floor a prime has to beat','25% on Fever'),
+   S('guardian_scroll','Guardian / Safety Scroll','c','Cash-shop insurance against destruction where a scroll can boom — read the fine print per scroll type','cash shop'),
+   S('innocence_50','Ark Innocence 100%','v','24,000 traces — the reset that preserves your 22+ stars','100%'),
+  ],
+  steps:[
+   'Baseline stays 15% traces × Fever. A perfect-traced Eternal weapon is already top-percentile on Bera.',
+   'During anniversary events, check the <b>current</b> Prime Scroll tooltip (stats, success %, boom %) against +9 ATT/slot — the popular "+10 ATT, 40%, 30% boom" numbers were <b>refuted</b>, so trust only the live tooltip.',
+   'If a prime can destroy the item, price in protection (Guardian/Safety scroll or event no-boom variants) before touching a Star Forced weapon.',
+   'Ark Innocence lets you chase a better scroll layout without sacrificing stars — 24k traces per full re-roll.',
+  ],
+  math:'The verified anchor: 15% trace = <b>+9 ATT/slot</b>. Any prime must beat that after risk. EV(prime) = p·ATT − (boom% · replacement cost) — fill in live numbers.',
+  fd:[2,'Whale territory: each +1 ATT/slot over 15s is a rounding error vs. pitched drops — but it\'s permanent and stacks across the trio.'],
+  mistakes:['Slamming unverified prime numbers from old Reddit threads — the researched figures failed 0–3.','Priming before checking boom protection on a 22★ weapon.','Ignoring the emblem/secondary — same prime logic applies to all three.'],
+ },
+},
+armor:{
+ title:'Armor — hat · top · bottom · shoes · cape · shoulder · belt',
+ mid:{
+  sub:'CRA + Absolab pieces. Armor scrolling is cheap stat padding — do it once with 70s and move on. One hidden bonus matters: the 4th successful trace pays +1 ATT.',
+  scrolls:[
+   S('spell_trace','Spell Trace 70% (armor)','v','Primary-stat line per slot (value scales with item level) · 4th success on the item adds +1 ATT','70% · 95% Fever'),
+   S('clean_slate_20','Pure Clean Slate 5–20%','v','Slot repair from Elite bosses/Ursus/events — fine for cheap armor slots','5–20% (5→10% on Fever)'),
+  ],
+  steps:[
+   'Trace every CRA/Absolab piece with <b>70s on a Fever weekend</b> — this is minutes of work, not a project.',
+   'Chase at least 4 successes per piece: the <b>4th trace success adds +1 Weapon/Magic ATT</b> (gloves excluded — they do better).',
+   'Belts and shoulders count as armor for traces — Gollux/boss accessories have their own scrolls (see the Gollux tab).',
+   'Don\'t innocence or perfect anything here; this set is scaffolding for Arcane/Eternal.',
+  ],
+  math:'Armor stat traces are level-scaled (exact per-level values: StrategyWiki table). The verified part that\'s universal: <b>4th success → +1 ATT</b>, every armor piece except gloves.',
+  fd:[2,'A few hundred flat stat across the set — real but small; the +1 ATTs are a nice bonus, not a goal.'],
+  mistakes:['Buying 30% armor traces for gear you\'ll replace — 70s are the correct laziness.','Spending Clean Slate 100%s (20k traces) on midgame armor — use cheap Pure slates or just accept the miss.'],
+ },
+ late:{
+  sub:'Arcane Umbra armor sticks around. Bump to 30% traces if funded; the 4th-success ATT bonus is now worth actually securing.',
+  scrolls:[
+   S('spell_trace','Spell Trace 30% (armor)','v','Higher stat line per slot — the funded choice per Grandis consensus','30% · 45% Fever'),
+   S('spell_trace','Spell Trace 70% (armor)','v','The default where meso is tight','70% · 95% Fever'),
+   S('clean_slate_20','Clean Slate 100%','v','20,000 traces — now worth it on Arcane pieces','100%'),
+  ],
+  steps:[
+   'Funded: <b>30% traces on Fever (45%)</b> per slot. Not: 70s and never look back.',
+   'Secure 4+ successes for the +1 ATT bonus on each piece.',
+   'Failed slots on Arcane armor are worth real Clean Slates now — the gear survives into endgame.',
+   'Dreamy Belt / boss belts: trace as armor; their potential matters far more than their scrolls.',
+  ],
+  math:'30% vs 70% is roughly <b>+1 stat per slot</b> (level-scaled) at ~3× the slate burn off-Fever. On Fever (45%) it\'s a reasonable funded upgrade, not a trap.',
+  fd:[1,'Flat stat on armor is one of the smallest damage levers at this stage — potential %stat on the same pieces is 10× the conversation.'],
+  mistakes:['Treating armor scrolling as a priority — finish weapon/glove first.','Confusing trace stat with flames: bonus-stat (flame) lines are a separate system and don\'t interact with scrolling.'],
+ },
+ end:{
+  sub:'Eternal armor is forever gear — and the deep meta gets weird: seed the 4th-success +1 ATT, then chaos it. This is museum-grade perfection, priced accordingly.',
+  scrolls:[
+   S('spell_trace','Spell Trace 30% (armor)','v','The sane endgame finish for Eternal pieces','45% on Fever'),
+   S('icsog_60','Incredible Chaos Scroll of Goodness','v','0 to +6 per existing line, never negative — on armor this can grow a seeded +1 ATT line','EV +1.78/line per success'),
+   S('prime_armor','Anniversary Prime Scroll (armor)','u','Event finisher; current stats unverified — check the live tooltip','varies by event'),
+   S('innocence_50','Ark Innocence 100%','v','24,000 traces — mandatory tool for re-rolling a bad layout on 22★ armor','100%'),
+  ],
+  steps:[
+   'Sane version: 30% traces × Fever, secure the 4th-success +1 ATT, done.',
+   'Whale version: the 4th-success bonus <b>creates an ATT line</b> — and chaos scrolls can only grow lines that exist. Seed it, then iCoG the remaining slots to multiply ATT on <i>armor</i>. <span class="badge c">◆ consensus</span>',
+   'Every failed chaos consumes a slot: budget Ark Innocence resets (24k traces) per attempt at a clean layout.',
+   'This is the most expensive ATT in the game — only after weapon trio, gloves, and accessories are done.',
+  ],
+  math:'Seeded +1 ATT line, then N successful iCoGs: expected ATT ≈ <b>1 + 1.78·N</b>. With ~9 usable slots that\'s a double-digit ATT armor piece — see the projector chart below for the spread.',
+  fd:[2,'Per-piece it\'s small; across 5+ armor pieces a chaos\'d set is a real endgame damage line — for those who\'ve finished everything else.'],
+  mistakes:['Chaos-scrolling before seeding the ATT line — the scroll can\'t create what isn\'t there (verified mechanic).','Doing this before your glove is perfected — gloves give the same meta at a fraction of the cost.'],
+ },
+},
+gloves:{
+ title:'Gloves — the attack slot',
+ mid:{
+  sub:'Gloves are the only armor whose spell traces roll ATT — which quietly makes them the best-value armor slot in the game, and later the center of the whole chaos meta.',
+  scrolls:[
+   S('spell_trace','Spell Trace 70% (glove)','v','+2 ATT per slot at Lv75+ — yes, plain ATT, on armor','70% · 95% Fever'),
+   S('gold_potential_stamp','Gold Potential Stamp','c','Adds a bonus potential line — separate system from scrolling; note it exists, use if cheap','event/reward'),
+  ],
+  steps:[
+   'Trace the glove with <b>70s on Fever</b>: +2 ATT per slot beats any stat trace on armor.',
+   'That\'s it at this stage — the chaos meta waits for a glove you\'ll keep (Absolab/Arcane).',
+  ],
+  math:'8-ish slots × +2 ATT = <b>~+16 ATT</b> from traces alone — comparable to several Star Force taps, for pennies.',
+  fd:[3,'Flat ATT on a cheap slot — pound for pound the best armor scrolling in the game at this stage.'],
+  mistakes:['Stat-tracing the glove out of habit — the ATT trace is the whole point of the slot.'],
+ },
+ late:{
+  sub:'The chaos meta begins. The rule that runs it (verified): chaos scrolls only reroll lines that already exist — so you seed ATT with one trace, then chaos the rest.',
+  scrolls:[
+   S('spell_trace','Spell Trace 70% (glove)','v','The +2 ATT seed — one success makes the ATT line chaos-rollable','70% · 95% Fever'),
+   S('csog_50','Chaos Scroll of Goodness','v','0 to +5 per existing line, never negative · EV ≈ +1.72 ATT per success','never negative ✓'),
+   S('icsog_60','Incredible CSoG (iCoG)','v','0 to +6 (no +5 outcome) · EV ≈ +1.78 ATT per success — the premium version','never negative ✓'),
+   S('clean_slate_20','Clean Slate 100%','v','Failed chaos consumes the slot — 20k traces buys it back','100%'),
+  ],
+  steps:[
+   '<b>Seed first:</b> one 70% trace success = a +2 ATT line now exists. Chaos can\'t create it, only grow it (verified).',
+   'Fill remaining slots with <b>CSoG/iCoG</b> — every success rolls every existing line 0..+5/+6; the Goodness family never rolls negative.',
+   'Failed scrolls eat slots: restore with Clean Slates and keep going. The scroll\'s success rate varies by variant — check the tooltip of the one you actually bought.',
+   'Flame ATT does <b>not</b> count as a line for chaos purposes — flames are a separate system (verified).',
+  ],
+  math:'Seed +2, then 7 iCoG successes: expected total ≈ 2 + 7×1.78 ≈ <b>+14.5 ATT</b>, on top of base — with the full spread shown in the projector below.',
+  fd:[3,'A chaos\'d glove is usually the single biggest scrolling upgrade of lategame — and it\'s glove-exclusive.'],
+  mistakes:['Chaos-scrolling a clean glove (no ATT line = no ATT rolls, ever).','Using regular Chaos 60% (±5) to "save money" — negative rolls can strictly ruin lines; Goodness family only.','Assuming the cheap AH iCoG has a specific success rate from Reddit — that figure failed verification.'],
+ },
+ end:{
+  sub:'The perfected glove: every slot a Goodness scroll, every line grown. This is the canonical Interactive flex item, and the math below is exact.',
+  scrolls:[
+   S('icsog_60','Incredible CSoG (iCoG)','v','0..+6 per line, EV +1.78 — distribution disclosed by Nexon, charted below','never negative ✓'),
+   S('csog_50','CSoG','v','0..+5, EV +1.72 — budget filler between iCoG events','never negative ✓'),
+   S('innocence_50','Ark Innocence 100%','v','24k traces: full re-roll, Star Force preserved — the perfectionist\'s reset button','100%'),
+   S('safety_scroll','Safety / Guardian Scroll','c','Only relevant for scrolls that can destroy — Goodness fails just eat the slot','cash shop'),
+  ],
+  steps:[
+   'Same loop as lategame, run to perfection: seed ATT, iCoG every slot, slate every fail, Ark Innocence when the layout disappoints.',
+   'Set a stop-loss with the projector below: P(≥ your target) falls off a cliff past ~+3/scroll average. Decide the number before you start slamming.',
+   'iCoG events / anniversary shops are the supply spike — stockpile then.',
+  ],
+  math:'9 successes @ iCoG: EV +16, but P(all ≥ +3) ≈ 0.25⁹ ≈ 0.0004%. <b>Perfect gloves are bought, not rolled</b> — price them against the distribution, not the dream.',
+  fd:[3,'Still the best scrolling ATT per slot in the endgame — a +20-line glove is multiple Star Force taps\' worth of ATT.'],
+  mistakes:['Chasing +6s past your stop-loss — the distribution says 5.9% per line, per success.','Buying a "perfect" glove without checking every line was chaos-grown (not just flamed).'],
+ },
+},
+access:{
+ title:'Accessories — face · eye · earring · ring · pendant',
+ mid:{
+  sub:'Boss accessories (Gollux set, Meister ring, Sweetwater) take accessory traces — stat only, no ATT — so scrolling here is cheap hygiene until the boss-specific scrolls arrive.',
+  scrolls:[
+   S('spell_trace','Spell Trace 70% (accessory)','v','Primary-stat line per slot, level-scaled — accessory traces differ from armor/weapon ones','70% · 95% Fever'),
+   S('gollux_basic','Basic Gollux Scroll','v','+1 All Stats, +2 ATT — Cracked/Solid Gollux gear only','60%'),
+  ],
+  steps:[
+   'Trace face/eye/earring/rings/pendants with <b>70s</b> — minutes of upkeep, stat only.',
+   'Cracked/Solid Gollux pieces: use <b>Basic Gollux Scrolls</b> from the coin shop instead — +2 ATT beats any accessory trace.',
+   'Don\'t chaos anything yet: most midgame accessories get replaced by Superior Gollux / boss drops.',
+  ],
+  math:'Basic Gollux scroll: 60% for +1 AS/+2 ATT — on a 5-slot accessory that\'s up to <b>+10 ATT</b> on gear the shop practically gives away.',
+  fd:[2,'Small individually, but accessories are numerous — traced everywhere ≈ one decent armor piece\'s worth of stat.'],
+  mistakes:['Wasting Advanced Gollux Scrolls (the Reinforced/Superior ones) on Cracked/Solid pieces you\'ll replace.'],
+ },
+ late:{
+  sub:'Superior Gollux comes online and its dedicated scroll is verified excellent. ATT-scrolled accessories become the accessory meta.',
+  scrolls:[
+   S('gollux_adv','Advanced Gollux Scroll','v','+3 All Stats, +4 W/M ATT — Reinforced &amp; Superior Gollux accessories','60% · shop: 40 coins, 7/week'),
+   S('spell_trace','Spell Trace 30% (accessory)','v','Funded stat option for non-Gollux accessories','30% · 45% Fever'),
+   S('csog_50','CSoG','v','Chaos on accessories works the same: only existing lines grow — Gollux-scrolled ATT lines qualify','never negative ✓'),
+  ],
+  steps:[
+   'Superior/Reinforced Gollux pendant, earring, ring, belt: <b>Advanced Gollux Scrolls</b>, 60% each, buy your 7/week (40 coins).',
+   'Failed slots: Clean Slate and re-buy next week — the weekly gate is the real cost.',
+   'Sweetwater monocle/tattoo and other non-Gollux accessories: 30%/70% traces; chaos only what has an ATT line to grow.',
+   'The Gollux +4 ATT line is a chaos seed too — perfection-minded players CSoG on top later.',
+  ],
+  math:'Advanced scroll: 60% success. Expected scrolls per finished slot ≈ 1.67 → a 5-slot Superior pendant ≈ <b>~8–9 scrolls ≈ 5–6 weeks</b> of shop stock (or trade).',
+  fd:[3,'+4 ATT × 5 slots × 4 Gollux pieces is a weapon\'s worth of ATT spread across the set — the accessory power spike of lategame.'],
+  mistakes:['Burning coins on Basic scrolls once you wear Reinforced/Superior.','Chaos before Gollux-scrolling — seed the big ATT lines first, then grow them.'],
+ },
+ end:{
+  sub:'Pitched accessories (Berserked, Source of Suffering, Commanding Force…) replace pieces one by one; each arrives clean and gets the same treatment: best ATT seed available, then Goodness scrolls for the museum.',
+  scrolls:[
+   S('gollux_adv','Advanced Gollux Scroll','v','Still the Gollux-slot finisher until a pitched piece replaces it','60%'),
+   S('icsog_60','iCoG','v','Grow every seeded line 0..+6 — pitched accessories are the prestige canvases','EV +1.78/line'),
+   S('prime_acc','Anniversary Prime (accessory)','u','Event accessory scrolls appear most anniversaries — verify the live tooltip','varies'),
+   S('innocence_50','Innocence 100%','v','12,000 traces — full reset for a botched layout (Ark version if Star Forced: 24k)','100%'),
+  ],
+  steps:[
+   'Keep Gollux pieces Advanced-scrolled until the pitched replacement actually drops.',
+   'Pitched piece lands: seed ATT (accessory ATT scroll/event scroll — check current availability), then iCoG the rest.',
+   'Dominator Pendant has its own endgame line — see the Gollux · Dominator tab.',
+  ],
+  math:'Same convolution as gloves — see the projector. Per-line EV +1.78; the tails are where the billions go.',
+  fd:[3,'Accessory chaos lines are the long tail of Interactive damage — many slots × small ATT = the last big additive pile.'],
+  mistakes:['Innocencing a Star Forced accessory with the 12k scroll — that\'s what Ark Innocence (24k, keeps stars) is for.'],
+ },
+},
+heart:{
+ title:'Heart · Pocket',
+ mid:{
+  sub:'The forgotten slots. Hearts take scrolls and are easy +ATT; pocket items scroll like armor. Neither is urgent — both are free stats you\'ll forget to claim.',
+  scrolls:[
+   S('fairy_heart','Mechanical hearts','c','Event hearts (Fairy, Lidium…) come with slots — trace them like a glove-less armor piece','event gear'),
+   S('spell_trace','Spell Trace 70%','v','Stat lines, level-scaled; 4th-success +1 ATT applies to hearts/pocket as armor','70% · 95% Fever'),
+   S('pink_holy_cup','Pocket item','c','Pink Holy Cup etc. — armor-class scrolling, low stakes','—'),
+  ],
+  steps:[
+   'Trace whatever heart you own with 70s during Fever — 2 minutes, permanent stats.',
+   'Pocket slot (Pink Bean cup line): same treatment when you unlock it.',
+  ],
+  math:'Low stakes, low cost — the 4th-success +1 ATT applies here too.',
+  fd:[1,'Tiny — but nonzero and nearly free.'],
+  mistakes:['Scrolling a time-limited event heart with expensive scrolls — check the expiry date first.'],
+ },
+ late:{
+  sub:'A permanent heart (Black Heart legacy, Fairy Heart) is a real chaos canvas — it\'s armor with slots that nobody watches.',
+  scrolls:[
+   S('black_heart','Permanent heart','c','Black Heart (legacy) / permanent event hearts — full scroll+SF gear','—'),
+   S('csog_50','CSoG','v','Same rule: seed a line, then grow it — hearts qualify','never negative ✓'),
+  ],
+  steps:[
+   'Confirm the heart is <b>permanent</b> before investing.',
+   'Trace for the 4th-success +1 ATT seed, then Goodness-scroll remaining slots if you\'re min-maxing.',
+  ],
+  math:'Seed +1 ATT, then N iCoG successes ≈ 1 + 1.78N ATT — identical math to armor chaos.',
+  fd:[1,'Marginal, but hearts are the cheapest chaos canvas you own — decent practice before glove money.'],
+  mistakes:['Forgetting the heart exists (the most common heart mistake in the game).'],
+ },
+ end:{
+  sub:'Perfection-tier hearts follow the armor chaos meta exactly — seed, grow, slate, repeat.',
+  scrolls:[
+   S('icsog_60','iCoG','v','0..+6 per seeded line','EV +1.78'),
+   S('clean_slate_20','Clean Slate 100%','v','20k traces per repair','100%'),
+  ],
+  steps:['Same loop as endgame armor. The projector chart below applies unchanged.'],
+  math:'See the chaos projector — set N to your heart\'s slot count.',
+  fd:[1,'The last 1% of the last 1%.'],
+  mistakes:['Doing this before literally everything else on this page.'],
+ },
+},
+boss:{
+ title:'Gollux &amp; Dominator — the boss-scroll economy',
+ mid:{
+  sub:'Gollux is a daily; its coin shop sells the only scrolls in the game with verified guaranteed ATT stats. Start banking coins before you can even wear the good set.',
+  scrolls:[
+   S('gollux_basic','Basic Gollux Scroll','v','+1 All Stats, +2 W/M ATT — Cracked &amp; Solid Gollux gear','60% · 40 coins · 7/week'),
+   S('gollux_adv','Advanced Gollux Scroll','v','+3 All Stats, +4 W/M ATT — Reinforced &amp; Superior gear','60% · 40 coins · 7/week'),
+  ],
+  steps:[
+   'Run Gollux daily; buy scroll stock with coins even before you wear Superior — the weekly cap (7) is the real bottleneck.',
+   'Basic scrolls on Cracked/Solid pieces are fine value while you climb; don\'t Clean-Slate these cheap pieces, just re-scroll.',
+  ],
+  math:'60% success, no destruction — expected 1.67 scrolls per slot. The shop sells 7/week: <b>the calendar, not meso, is the cost.</b>',
+  fd:[2,'+2 ATT lines on placeholder gear — fine, free, temporary.'],
+  mistakes:['Spending coins on anything before scrolls if you plan to gear Gollux seriously.'],
+ },
+ late:{
+  sub:'Superior Gollux set + Advanced scrolls is the verified accessory power spike. The Dominator Pendant also enters — born with ATT lines, so it\'s chaos-ready from day one.',
+  scrolls:[
+   S('gollux_adv','Advanced Gollux Scroll','v','+3 AS, +4 ATT on Reinforced/Superior — the lategame accessory finisher','60%'),
+   S('dominator_pendant','Dominator Pendant','v','Lv140 · +20 all stats · +10% HP/MP · +3 W/M ATT base · Boss Reward flames — base ATT means chaos can roll it immediately','base item'),
+   S('csog_50','CSoG','v','Grow the pendant\'s built-in +3 ATT lines — no seed needed','never negative ✓'),
+  ],
+  steps:[
+   'Advanced-scroll every Superior/Reinforced piece — 7 scrolls/week, plan around the cap.',
+   'Dominator (from Ranmaru/hard bosses): its base +3 ATT lines are chaos-rollable <b>from the start</b> — the rare pendant where you skip seeding.',
+   'Note: the "GMS Dominator has 7 slots" claim is a myth (refuted 0–3) — count your own slots in-game.',
+  ],
+  math:'Dominator with N iCoG successes: ATT ≈ 3 + 1.78N per ATT line — and all stats +20 base grow too, since chaos rolls <b>every</b> existing line.',
+  fd:[3,'Superior set + Advanced scrolls ≈ a second weapon\'s worth of spread ATT; a chaos\'d Dominator competes with pitched pendants.'],
+  mistakes:['Ignoring Gollux dailies "until endgame" — the 7/week gate means you can\'t catch up by paying later.'],
+ },
+ end:{
+  sub:'The Fragment of Distorted Time is the single scariest scroll in GMS: verified great, and verified able to delete your pendant.',
+  scrolls:[
+   S('fragment_time','Fragment of Distorted Time','v','+3 All Stats, +3 W.ATT, +3 M.ATT, +40 HP/MP, +25 DEF, +3 Spd, +2 Jump — Dominator Pendant only · <b>destroys the pendant on failure</b>','70% success · 30% boom'),
+   S('icsog_60','iCoG','v','The no-risk alternative: EV +1.78/line, fails only eat slots','never negative ✓'),
+   S('safety_scroll','Safety / Guardian Scroll','c','If a protection scroll applies to the Fragment in the current build, it changes the whole EV — verify in-game before slamming','cash shop'),
+  ],
+  steps:[
+   'Decide the pendant\'s fate: <b>Fragments (70%, +3 ATT +3 AS per slot, boom on fail)</b> vs <b>iCoG (safe, EV +1.78)</b>. Fragments beat iCoG EV per success — if you can stomach replacement risk.',
+   'Never Fragment-scroll a pendant you can\'t replace (Star Force, flames and all) — 30% boom compounds fast: P(5 slots clean) = 0.7⁵ ≈ 17%.',
+   'Check whether current protection scrolls apply to Fragments before assuming — this varies and wasn\'t verifiable.',
+   'The finished article — Fragment lines + chaos growth — is the Interactive pendant endboss. Budget like it.',
+  ],
+  math:'Per success, Fragment (+3 ATT/+3 AS guaranteed) &gt; iCoG EV (+1.78) — but P(surviving k slots) = 0.7ᵏ: 5 slots ≈ 17%, 6 ≈ 12%. <b>Expected pendants consumed per finished pendant ≈ 1/0.7ᵏ.</b>',
+  fd:[3,'A Fragment\'d + chaos\'d Dominator is among the strongest single accessories on Interactive — genuinely competitive with pitched gear.'],
+  mistakes:['Fragment-scrolling your only pendant.','Trusting the "7 slots in GMS" myth when computing expected booms — count your slots.'],
+ },
+},
+};
+
+/* FD matrix (editorial) */
+const FDM = [
+ {cat:'weapons', icon:'arcane_weapon', label:'Weapon trio', mid:[4,'70s day one — best meso→damage in the game'], late:[3,'15s on Fever; big one-time chunk'], end:[2,'primes/perfection; small but permanent']},
+ {cat:'gloves', icon:'absolab_gloves', label:'Gloves', mid:[3,'ATT traces — best armor value'], late:[3,'chaos meta opens; biggest single scroll upgrade'], end:[3,'perfected glove = endgame staple']},
+ {cat:'access', icon:'sup_gollux_ring', label:'Accessories', mid:[2,'cheap stat hygiene'], late:[3,'Advanced Gollux spike across 4+ slots'], end:[3,'pitched canvases; long-tail ATT pile']},
+ {cat:'boss', icon:'dominator_pendant', label:'Gollux · Dominator', mid:[2,'bank coins early'], late:[3,'Superior set + born-chaosable pendant'], end:[3,'Fragment gamble — top-tier if it survives']},
+ {cat:'armor', icon:'cra_hat', label:'Armor', mid:[2,'70s + 4th-success ATT'], late:[1,'potential matters 10× more here'], end:[2,'seeded-ATT chaos — museum tier']},
+ {cat:'heart', icon:'black_heart', label:'Heart · Pocket', mid:[1,'free stats, claim them'], late:[1,'cheap chaos practice'], end:[1,'the final 1%']},
+];
+
+const MYTHS = [
+ ['“The Dominator Pendant has 7 scroll slots in GMS (6 elsewhere).”','Refuted 0–3 against GMS client data. Count your own slots in-game before doing boom math.'],
+ ['“Anniversary Primes are +3 all stats / +10 ATT at 40% with 30% boom.”','Refuted 0–3. Prime stats vary by event and year — the only trustworthy source is the live tooltip in the current event shop.'],
+ ['“Fever is a rare event — wait for the announcement.”','Stale since 2024. Fever is every weekend, Fri–Sun, automatically — and permanent at MVP Gold+.'],
+ ['“You must fill every scroll slot before you can Star Force.”','Failed verification 0–3 as stated (post-Stargazer). Scroll-first remains the sensible order — slots don\'t expire — but verify the hard rule in-game before treating it as law.'],
+ ['“The tradable iCoG on the Auction House is the 20% one.”','Unverified (1–2 split). Variants from 20–100% exist; check the tooltip of the actual listing before computing expected costs.','u'],
+ ['“X billion mesos is the going rate for a perfect glove on Bera.”','No Bera price data survived verification anywhere. Price on the Auction House the day you buy — not from Reddit archaeology.','u'],
+];
+
+/* ─────────────────── rendering ─────────────────── */
+const $=s=>document.querySelector(s);
+let stage='mid', cat='weapons';
+
+function iconImg(k,sz){ return `<img class="px" src="${ICONS[k]||''}" width="${sz}" height="${sz}" alt="">`; }
+
+/* hero shelf */
+const SHELF=[['spell_trace','Spell Trace'],['csog_50','CSoG'],['icsog_60','iCoG'],['mcs_60','Miraculous CS'],['chaos_scroll_60','Chaos 60%'],['clean_slate_20','Clean Slate'],['innocence_50','Innocence'],['gollux_adv','Adv. Gollux'],['fragment_time','Fragment'],['prime_1h','Prime'],['epic_potential_80','Epic Pot.'],['gold_potential_stamp','Gold Stamp'],['golden_hammer_100','Hammer †2025']];
+$('#shelf').innerHTML = SHELF.map(([k,n])=>`<div class="slot${k==='golden_hammer_100'?' retired':''}" title="${n}"><img class="px" src="${ICONS[k]}" alt="${n}"><small>${n}</small></div>`).join('');
+
+/* controls */
+$('#stageSeg').innerHTML = STAGES.map(s=>`<button role="tab" data-id="${s.id}" aria-selected="${s.id===stage}">${s.label}<span class="sub">${s.sub}</span></button>`).join('');
+$('#catRow').innerHTML = CATS.map(c=>`<button class="cat" role="tab" data-id="${c.id}" aria-selected="${c.id===cat}">${iconImg(c.icon,26)}${c.label}</button>`).join('');
+$('#stageSeg').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; stage=b.dataset.id; syncTabs(); renderPanel();});
+$('#catRow').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; cat=b.dataset.id; syncTabs(); renderPanel();});
+function syncTabs(){
+  document.querySelectorAll('#stageSeg button').forEach(b=>b.setAttribute('aria-selected', b.dataset.id===stage));
+  document.querySelectorAll('#catRow .cat').forEach(b=>b.setAttribute('aria-selected', b.dataset.id===cat));
+}
+
+function fdDots(n){ return `<span class="dots">${[1,2,3,4].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</span>`; }
+
+function renderPanel(){
+  const c=CONTENT[cat], d=c[stage], st=STAGES.find(s=>s.id===stage);
+  $('#panel').innerHTML=`
+    <div class="panel-head"><span class="stagepill">${st.pill}</span><h2>${c.title}</h2></div>
+    <p class="panel-sub">${d.sub}</p>
+    <div class="grid2">
+      <div class="card">
+        <h3>Scrolls in play</h3>
+        ${d.scrolls.map(s=>`<div class="scroll-row">${iconImg(s.icon,38)}<div>
+          <div class="nm">${s.nm} ${B[s.badge]}</div>
+          <div class="st">${s.st}</div>
+          <div class="odds">${s.odds}</div></div></div>`).join('')}
+      </div>
+      <div class="card">
+        <h3>Best practice — in order</h3>
+        <ol class="steps">${d.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
+      </div>
+      <div class="card">
+        <h3>The math</h3>
+        <div class="mathbox">${d.math}</div>
+        <div style="margin-top:14px">
+          <h3 style="margin-bottom:6px">Damage relevance at this stage <span class="badge u">⚠ editorial</span></h3>
+          <div class="fdmeter">${fdDots(d.fd[0])}<b>${['','Marginal','Minor','Major','Core'][d.fd[0]]}</b></div>
+          <div class="note" style="margin-top:2px">${d.fd[1]}</div>
+        </div>
+      </div>
+      <div class="card">
+        <h3>Common mistakes</h3>
+        <ul class="mistakes">${d.mistakes.map(x=>`<li>${x}</li>`).join('')}</ul>
+      </div>
+    </div>`;
+}
+
+/* FD matrix */
+$('#fdMatrix').innerHTML = `<div class="hd">Slot</div><div class="hd">Midgame</div><div class="hd">Lategame</div><div class="hd">Endgame</div>` +
+ FDM.map(r=>`<div class="rowh">${iconImg(r.icon,22)}${r.label}</div>`+['mid','late','end'].map(s=>`<div class="fdcell">${fdDots(r[s][0])}<small>${r[s][1]}</small></div>`).join('')).join('');
+
+/* myths */
+$('#mythList').innerHTML = MYTHS.map(([c,p,k])=>`<div class="myth"><span class="mk badge ${k==='u'?'u':'r'}">${k==='u'?'⚠':'✕'}</span><div><div class="claim">${c}</div><p>${p}</p></div></div>`).join('');
+
+/* icons referenced in static HTML */
+document.querySelectorAll('img[data-icon]').forEach(im=>{im.src=ICONS[im.dataset.icon]; im.width=38; im.height=38;});
+
+/* ─────────────────── charts ─────────────────── */
+const css = v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const tipEl = (()=>{const t=document.createElement('div');t.className='tip';document.body.appendChild(t);return t;})();
+function showTip(html,x,y){ tipEl.innerHTML=html; tipEl.style.opacity=1; tipEl.style.left='0px'; tipEl.style.top='0px';
+  const r=tipEl.getBoundingClientRect(); const px=Math.min(x+14, window.innerWidth-r.width-10), py=y-r.height-12;
+  tipEl.style.left=(px+window.scrollX)+'px'; tipEl.style.top=(Math.max(py,10)+window.scrollY)+'px'; }
+function hideTip(){ tipEl.style.opacity=0; }
+
+function svgEl(w,h){ const s=document.createElementNS('http://www.w3.org/2000/svg','svg'); s.setAttribute('viewBox',`0 0 ${w} ${h}`); s.setAttribute('width','100%'); s.style.display='block'; return s; }
+function rect(x,y,w,h,fill,rx){ const r=document.createElementNS('http://www.w3.org/2000/svg','rect'); r.setAttribute('x',x);r.setAttribute('y',y);r.setAttribute('width',w);r.setAttribute('height',h);r.setAttribute('fill',fill); if(rx)r.setAttribute('rx',rx); return r; }
+function line(x1,y1,x2,y2,stroke,w,dash){ const l=document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);l.setAttribute('stroke',stroke);l.setAttribute('stroke-width',w||1); if(dash)l.setAttribute('stroke-dasharray',dash); return l; }
+function txt(x,y,str,{size=11,fill,anchor='middle',cls='num',weight}={}){ const t=document.createElementNS('http://www.w3.org/2000/svg','text'); t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('font-size',size);t.setAttribute('fill',fill||css('--sec'));t.setAttribute('text-anchor',anchor); if(cls)t.setAttribute('class',cls); if(weight)t.setAttribute('font-weight',weight); t.textContent=str; return t; }
+/* rounded-top bar path */
+function topBar(x,y,w,h,fill,rx=4){ if(h<=0.5){return rect(x,y,w,Math.max(h,0.5),fill);} rx=Math.min(rx,w/2,h);
+  const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d',`M${x},${y+h} L${x},${y+rx} Q${x},${y} ${x+rx},${y} L${x+w-rx},${y} Q${x+w},${y} ${x+w},${y+rx} L${x+w},${y+h} Z`);
+  p.setAttribute('fill',fill); return p; }
+
+/* 1 ── distribution chart */
+const DIST=[['+0',18.38],['+1',33.01],['+2',23.87],['+3',13.87],['+4',4.94],['+5',5.93,'csog'],['+6',5.93,'icog']];
+function drawDist(){
+  const host=$('#distChart'); host.innerHTML='';
+  const W=Math.max(host.clientWidth||720,340), H=250, m={t:16,r:12,b:44,l:34};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b, max=36;
+  const svg=svgEl(W,H);
+  for(let g=0;g<=3;g++){ const y=m.t+ih-(g*12/max)*ih;
+    svg.appendChild(line(m.l,y,W-m.r,y,css('--grid'),1));
+    svg.appendChild(txt(m.l-7,y+3.5,g*12+'%',{size:10,anchor:'end',fill:css('--mut')})); }
+  const bw=Math.min(56,(iw/DIST.length)*0.62), step=iw/DIST.length;
+  DIST.forEach(([lb,v,only],i)=>{
+    const x=m.l+step*i+(step-bw)/2, h=(v/max)*ih, y=m.t+ih-h;
+    const bar=topBar(x,y,bw,h,css('--s1'));
+    if(only){ bar.setAttribute('fill-opacity','0.55'); bar.setAttribute('stroke',css('--s1')); bar.setAttribute('stroke-dasharray','4 3'); }
+    bar.style.cursor='default';
+    bar.addEventListener('mousemove',e=>showTip(`<b>${lb}</b> per stat line: <b>${v}%</b>${only?`<br><span style="color:var(--mut)">${only==='csog'?'CSoG only — iCoG has no +5':'iCoG only — replaces +5'}</span>`:''}`,e.clientX,e.clientY));
+    bar.addEventListener('mouseleave',hideTip);
+    svg.appendChild(bar);
+    svg.appendChild(txt(x+bw/2,y-6,v+'%',{size:11,fill:css('--ink'),weight:600}));
+    svg.appendChild(txt(x+bw/2,m.t+ih+16,lb,{size:12,fill:css('--sec'),weight:600}));
+    if(only) svg.appendChild(txt(x+bw/2,m.t+ih+31,only==='csog'?'CSoG only':'iCoG only',{size:9.5,fill:css('--mut')}));
+  });
+  svg.appendChild(line(m.l,m.t+ih,W-m.r,m.t+ih,css('--axis'),1.5));
+  host.appendChild(svg);
+}
+$('#distTable').innerHTML='<thead><tr><th>Roll</th><th>Probability</th><th>Scroll</th></tr></thead><tbody>'+DIST.map(([l,v,o])=>`<tr><td>${l}</td><td>${v}%</td><td>${o==='csog'?'CSoG only':o==='icog'?'iCoG only':'both'}</td></tr>`).join('')+'</tbody>';
+
+/* 2 ── attempts chart */
+const RATES={15:{base:.15,fever:.25},30:{base:.30,fever:.45},70:{base:.70,fever:.95}};
+$('#attLegend').innerHTML=`<span><span class="sw" style="background:var(--s1)"></span>Base rate</span><span><span class="sw" style="background:var(--s2)"></span>Fever weekend (Fri–Sun)</span>`;
+function drawAtt(){
+  const host=$('#attChart'); host.innerHTML='';
+  const n=Math.max(1,Math.min(14,+$('#slotN').value||8)), tier=$('#tierSel').value, r=RATES[tier];
+  const data=[['Expected attempts',n/r.base,n/r.fever],['Slot repairs (Clean Slates)',n*(1-r.base)/r.base,n*(1-r.fever)/r.fever]];
+  const W=Math.max(host.clientWidth||720,340), H=230, m={t:14,r:12,b:30,l:34};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const max=Math.max(4,Math.ceil(Math.max(...data.flatMap(d=>[d[1],d[2]]))/5)*5);
+  const svg=svgEl(W,H);
+  const gl=Math.min(5,max);
+  for(let g=0;g<=gl;g++){ const v=max*g/gl, y=m.t+ih-(v/max)*ih;
+    svg.appendChild(line(m.l,y,W-m.r,y,css('--grid'),1));
+    svg.appendChild(txt(m.l-7,y+3.5,Math.round(v),{size:10,anchor:'end',fill:css('--mut')})); }
+  const step=iw/data.length, bw=Math.min(64,step*0.26);
+  data.forEach((d,i)=>{
+    const cx=m.l+step*i+step/2;
+    [[d[1],css('--s1'),'Base'],[d[2],css('--s2'),'Fever']].forEach(([v,col,nm],j)=>{
+      const x=cx-bw-1+j*(bw+2), h=(v/max)*ih, y=m.t+ih-h;
+      const bar=topBar(x,y,bw,h,col);
+      bar.addEventListener('mousemove',e=>showTip(`${d[0]} · ${nm} (${nm==='Base'?(r.base*100)+'%':(r.fever*100)+'%'})<br><b>${v.toFixed(1)}</b> expected`,e.clientX,e.clientY));
+      bar.addEventListener('mouseleave',hideTip);
+      svg.appendChild(bar);
+      svg.appendChild(txt(x+bw/2,y-6,v.toFixed(1),{size:11,fill:css('--ink'),weight:600}));
+    });
+    svg.appendChild(txt(cx,m.t+ih+19,d[0],{size:12,fill:css('--sec'),cls:'',weight:600}));
+  });
+  svg.appendChild(line(m.l,m.t+ih,W-m.r,m.t+ih,css('--axis'),1.5));
+  host.appendChild(svg);
+  const slates=n*(1-r.fever)/r.fever;
+  $('#attReadout').innerHTML=`
+   <div class="stat"><div class="k">On Fever · attempts</div><div class="v">${(n/r.fever).toFixed(1)}</div></div>
+   <div class="stat"><div class="k">On Fever · Clean Slates</div><div class="v">${slates.toFixed(1)}</div></div>
+   <div class="stat"><div class="k">Slate cost (100% @20k)</div><div class="v">${Math.round(slates*20)}k <small>traces</small></div></div>`;
+}
+$('#slotN').addEventListener('input',drawAtt); $('#tierSel').addEventListener('change',drawAtt);
+
+/* 3 ── convolution projector */
+const PMF={ csog:[.183827,.330081,.238669,.138661,.049438,.059324,0], icog:[.183827,.330081,.238669,.138661,.049438,0,.059324] };
+function convolve(p,n){ let acc=[1]; for(let i=0;i<n;i++){ const nx=new Array(acc.length+6).fill(0);
+  for(let a=0;a<acc.length;a++){ if(!acc[a])continue; for(let b=0;b<7;b++){ if(!p[b])continue; nx[a+b]+=acc[a]*p[b]; } } acc=nx; } return acc; }
+let convKind='icog';
+$('#convKind').addEventListener('click',e=>{const b=e.target.closest('button'); if(!b)return; convKind=b.dataset.k;
+  document.querySelectorAll('#convKind button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===convKind)); drawConv();});
+$('#convN').addEventListener('input',()=>{$('#convNVal').textContent=$('#convN').value; drawConv();});
+function drawConv(){
+  const host=$('#convChart'); host.innerHTML='';
+  const n=+$('#convN').value, pmf=convolve(PMF[convKind],n);
+  const ev=pmf.reduce((s,p,k)=>s+p*k,0);
+  const cum=[]; let c=0; for(let k=pmf.length-1;k>=0;k--){ c+=pmf[k]; cum[k]=c; }
+  let lo=0,hi=pmf.length-1; while(pmf[lo]<0.002)lo++; while(pmf[hi]<0.002)hi--;
+  const vis=pmf.slice(lo,hi+1), maxP=Math.max(...vis);
+  const W=Math.max(host.clientWidth||720,340), H=250, m={t:18,r:12,b:34,l:40};
+  const iw=W-m.l-m.r, ih=H-m.t-m.b;
+  const svg=svgEl(W,H);
+  for(let g=0;g<=3;g++){ const v=maxP*g/3, y=m.t+ih-(g/3)*ih;
+    svg.appendChild(line(m.l,y,W-m.r,y,css('--grid'),1));
+    svg.appendChild(txt(m.l-7,y+3.5,(v*100).toFixed(0)+'%',{size:10,anchor:'end',fill:css('--mut')})); }
+  const step=iw/vis.length, bw=Math.max(6,Math.min(40,step*0.7));
+  vis.forEach((p,i)=>{ const k=lo+i, x=m.l+step*i+(step-bw)/2, h=(p/maxP)*ih, y=m.t+ih-h;
+    const bar=topBar(x,y,bw,h,css('--s1'),3);
+    bar.addEventListener('mousemove',e=>showTip(`Total <b>+${k} ATT</b> on the line<br>P(exactly): <b>${(p*100).toFixed(2)}%</b><br>P(≥ +${k}): <b>${(cum[k]*100).toFixed(2)}%</b>`,e.clientX,e.clientY));
+    bar.addEventListener('mouseleave',hideTip);
+    svg.appendChild(bar);
+    const every=Math.ceil(vis.length/16);
+    if(i%every===0) svg.appendChild(txt(x+bw/2,m.t+ih+16,'+'+k,{size:10.5,fill:css('--sec')}));
+  });
+  const evx=m.l+((ev-lo+0.5)/vis.length)*iw;
+  svg.appendChild(line(evx,m.t,evx,m.t+ih,css('--gold'),1.5,'5 4'));
+  svg.appendChild(txt(Math.min(evx+4,W-70),m.t+10,'EV +'+ev.toFixed(1),{size:11,fill:css('--gold'),anchor:'start',weight:700}));
+  svg.appendChild(line(m.l,m.t+ih,W-m.r,m.t+ih,css('--axis'),1.5));
+  host.appendChild(svg);
+  const p10=cum[Math.min(Math.round(ev)+3,pmf.length-1)];
+  $('#convReadout').innerHTML=`
+   <div class="stat"><div class="k">Expected total</div><div class="v">+${ev.toFixed(1)} <small>per line</small></div></div>
+   <div class="stat"><div class="k">P(≥ EV+3)</div><div class="v">${(p10*100).toFixed(1)}<small>%</small></div></div>
+   <div class="stat"><div class="k">P(max roll ×${n})</div><div class="v">${(Math.pow(.059324,n)*100).toExponential(1)}<small>%</small></div></div>`;
+}
+
+/* init + resize */
+renderPanel(); drawDist(); drawAtt(); drawConv();
+let rT; window.addEventListener('resize',()=>{clearTimeout(rT); rT=setTimeout(()=>{drawDist();drawAtt();drawConv();},150);});
+/* re-render charts when the artifact viewer toggles theme (colors are read at draw time) */
+new MutationObserver(()=>{drawDist();drawAtt();drawConv();}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+</script>
+
+
+<button id="themeBtn" aria-label="Toggle color theme" style="position:fixed;right:16px;bottom:16px;z-index:60;background:var(--card);border:1px solid var(--line2);color:var(--sec);border-radius:999px;padding:8px 14px;font:600 12.5px var(--sans);cursor:pointer;box-shadow:var(--shadow)"></button>
+<script>
+(function(){
+  const btn=document.getElementById('themeBtn'), rt=document.documentElement;
+  const modes=[['','\ud83c\udf17 Auto'],['dark','\ud83c\udf19 Dark'],['light','\u2600\ufe0f Light']];
+  let i=Math.max(0,modes.findIndex(m=>m[0]===(localStorage.getItem('codex-theme')||'')));
+  function apply(){ const [v,l]=modes[i]; if(v)rt.dataset.theme=v; else delete rt.dataset.theme; btn.textContent=l; localStorage.setItem('codex-theme',v); }
+  btn.addEventListener('click',()=>{ i=(i+1)%modes.length; apply(); });
+  apply();
+})();
+</script>
+</body>
+</html>
