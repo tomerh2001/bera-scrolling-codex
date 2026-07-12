@@ -1,8 +1,8 @@
-# Bera Scrolling Codex 📜
+# Bera Scrolling Guide 📜
 
 An interactive reference for **equipment scrolling in GMS MapleStory on Interactive (non-Reboot) worlds** — built for Bera, current for the post-NEXT/Stargazer era (2026).
 
-**Live page:** https://tomerh2001.github.io/bera-scrolling-codex/
+**Live page:** https://tomerh2001.github.io/bera-scrolling-guide/
 
 ## What's inside
 
